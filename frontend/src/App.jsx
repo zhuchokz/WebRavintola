@@ -1,18 +1,13 @@
+import React from 'react';
 
-function App() {
-  return (
-    <div style={{ 
-      display: 'flex', 
-      justifyContent: 'center', 
-      alignItems: 'center', 
-      height: '100vh',
-      fontSize: '2.5rem',
-      fontFamily: 'sans-serif',
-      fontWeight: 'bold'
-    }}>
-      projekti lalalala
-    </div>
-  )
-}
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Home from './pages/Home';
+const App = () => (
+  <BrowserRouter>
+    <Routes>
+      <Route index element={<Home />} />
+    </Routes>
+  </BrowserRouter>
+);
 
-export default App
+export default App;
