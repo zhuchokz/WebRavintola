@@ -1,56 +1,48 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import './Header.css';
+import './css/Header.css';
 
 const Header = () => {
     const [lang, setLang] = useState('EN');
-    const [isLoggedIn, setIsLoggedIn] = useState(false); // Demo authorization state
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
 
     return (
         <header className="main-header">
-            {/* Left: Logo */}
             <div className="header-logo">
-                <Link to="/">Sushi Mania</Link>
+                <Link to="/">SushiMania</Link>
             </div>
 
-            {/* Right: Menu, Cart (conditional), Language, Profile/Login */}
             <div className="header-actions">
                 <nav className="header-nav">
                     <Link to="/menu">Menu</Link>
                 </nav>
 
-
-                {/* Language Switcher */}
                 <div className="lang-switch">
                     <button
-                        className={lang === 'EN' ? 'active-lang' : ''}
+                        className={`lang-btn ${lang === 'EN' ? 'active-lang' : ''}`}
                         onClick={() => setLang('EN')}
                     >
-                        EN
+                        En
                     </button>
                     <span>/</span>
                     <button
-                        className={lang === 'FI' ? 'active-lang' : ''}
+                        className={`lang-btn ${lang === 'FI' ? 'active-lang' : ''}`}
                         onClick={() => setLang('FI')}
                     >
-                        FI
+                        Fi
                     </button>
                 </div>
                 
-                {/* condition: Cart renders only if isLoggedIn is true */}
                 {isLoggedIn && (
                     <div className="header-cart">
-                        <Link to="/cart" className="cart-link">
-                            <span className="cart-text">Cart</span>
-                        </Link>
+                        <Link to="/cart" className="cart-link">Cart</Link>
                     </div>
                 )}
 
-                {/* Authorization Block */}
                 <div className="auth-section">
                     {isLoggedIn ? (
                         <div className="logged-in">
-                            <Link to="/profile" className="profile-link"> Profile</Link>
+                            <Link to="/profile" className="profile-link">Profile</Link>
                             <button className="logout-btn" onClick={() => setIsLoggedIn(false)}>Log Out</button>
                         </div>
                     ) : (

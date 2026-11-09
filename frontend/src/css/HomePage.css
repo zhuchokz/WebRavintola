@@ -1,0 +1,121 @@
+
+.home-container {
+    background-color: #a3a3a3;
+    padding: 3vh 3vw; 
+    min-height: calc(100vh - 180px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    font-family: sans-serif;
+}
+
+.home-page {
+    width: 100%;
+    max-width: clamp(800px, 75vw, 1600px); 
+    display: flex;
+    flex-direction: column;
+    gap: clamp(15px, 3vh, 40px);
+}
+
+.hero-section {
+    background-color: #e0e0e0;
+    border-radius: 16px;
+    height: clamp(200px, 35vh, 500px); 
+    padding: 2vh 4vw;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(20px, 4vh, 50px); 
+    box-sizing: border-box;
+}
+
+.hero-title {
+    font-size: clamp(1.5rem, 3.5vw, 4.5rem);
+    color: #1a1a1a;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.order-btn {
+    background-color: #b5b5b5;
+    color: #1a1a1a;
+    font-size: clamp(1.1rem, 1.8vw, 2.2rem);
+    font-weight: bold;
+    text-decoration: none;
+    padding: clamp(10px, 1.5vh, 25px) clamp(25px, 4vw, 70px);
+    border-radius: 50px;
+    border: 1px solid #999;
+    transition: all 0.2s ease-in-out;
+}
+
+.order-btn:hover {
+    background-color: #9c9c9c;
+    transform: scale(1.03);
+}
+
+.info-section {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(15px, 2.5vw, 40px);
+}
+
+.info-card {
+    background-color: #e0e0e0;
+    border-radius: 14px;
+    height: clamp(180px, 25vh, 350px);
+    padding: clamp(15px, 2vh, 30px) clamp(10px, 1.5vw, 25px);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; 
+    align-items: center;
+    box-sizing: border-box;
+}
+
+.info-card h2 {
+    font-size: clamp(1.1rem, 1.5vw, 2rem);
+    margin: 0;
+    color: #1a1a1a;
+}
+
+.info-card p {
+    margin: 0.3rem 0;
+    color: #333;
+    font-size: clamp(0.9rem, 1.1vw, 1.4rem);
+}
+
+.map-placeholder {
+    background-color: #b5b5b5;
+    width: 100%;
+    max-width: clamp(140px, 15vw, 280px);
+    aspect-ratio: 16 / 9; 
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1rem, 1.3vw, 1.8rem);
+    color: #333;
+}
+
+.address-text {
+    font-size: clamp(0.8rem, 1vw, 1.2rem);
+    color: #555;
+}
+
+@media (max-width: 800px) {
+    .info-section {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    .info-card {
+        height: auto;
+        gap: 15px;
+    }
+    .hero-section {
+        height: auto;
+        padding: 40px 20px;
+    }
+}

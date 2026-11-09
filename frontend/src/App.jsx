@@ -1,20 +1,25 @@
-import React from 'react';
-
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Home from './Homepage.jsx';
 import Header from './Header.jsx';
+import Footer from './Footer.jsx';
+
+import './css/App.css';
+
 const App = () => (
   <BrowserRouter>
-      <Header /> 
-    <Routes>
-      <Route index element={<Home />} />
-      {/* <Route path="menu" element={<Menu />} /> */}
-      {/* <Route path="cart" element={<Cart />} /> */}
-      {/* <Route path="login" element={<Login />} />   */}
-      {/* <Route path="profile" element={<Profile />} /> */}
+    <Header /> 
+    
+    <main className="main-content">
+      <Routes>
+        <Route index element={<Home />} />
+        {/* <Route path="menu" element={<Menu />} /> */}
+        {/* <Route path="cart" element={<Cart />} /> */}
+        {/* <Route path="login" element={<Login />} />   */}
+        {/* <Route path="profile" element={<Profile />} /> */}
+      </Routes>
+    </main>
 
-
-    </Routes>
+    <Footer />
   </BrowserRouter>
 );
 
