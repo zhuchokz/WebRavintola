@@ -1,0 +1,85 @@
+.menu-container {
+    background-color: #a3a3a3;
+    padding: 2vh 4vw;
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    font-family: sans-serif;
+}
+
+.menu-wrapper {
+    background-color: #ffffff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: clamp(800px, 75vw, 1600px);
+    padding: clamp(20px, 3vh, 40px) clamp(20px, 4vw, 60px);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(20px, 3vh, 35px);
+}
+
+.menu-title {
+    font-size: clamp(1.8rem, 2.8vw, 3.2rem);
+    color: #1a1a1a;
+    margin: 0;
+    font-weight: normal;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: clamp(15px, 2vw, 30px);
+    width: 100%;
+}
+
+.menu-card {
+    background-color: #e0e0e0;
+    border-radius: 12px;
+    padding: clamp(8px, 1vw, 14px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(6px, 1vh, 10px);
+    box-sizing: border-box;
+    transition: transform 0.2s ease-in-out;
+    cursor: pointer;
+}
+
+.menu-card:hover {
+    transform: scale(1.03);
+}
+
+.menu-image-placeholder {
+    background-color: #b5b5b5;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1a1a1a;
+    font-size: clamp(0.9rem, 1.1vw, 1.3rem);
+}
+
+.menu-item-name {
+    margin: 0;
+    color: #1a1a1a;
+    font-size: clamp(0.85rem, 1vw, 1.2rem);
+    text-align: center;
+}
+
+@media (max-width: 1024px) {
+    .menu-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .menu-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

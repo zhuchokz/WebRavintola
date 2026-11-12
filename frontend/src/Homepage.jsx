@@ -26,7 +26,7 @@ const HomePage = () => {
                         <div className="map-placeholder">
                             <span>Map</span>
                         </div>
-                        <p className="address-text">Adress</p>
+                        <p className="address-text"></p>
                     </div>
 
                     <div className="info-card">
