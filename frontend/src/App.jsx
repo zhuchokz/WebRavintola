@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { LanguageProvider } from './LanguageContext.jsx';
 import Home from './Homepage.jsx';
 import Header from './Header.jsx';
 import Footer from './Footer.jsx';
@@ -6,21 +7,24 @@ import Menu from './Menu.jsx';
 import './css/App.css';
 
 const App = () => (
-  <BrowserRouter>
-    <Header /> 
-    
-    <main className="main-content">
-      <Routes>
-        <Route index element={<Home />} />
-        <Route path="menu" element={<Menu />} />
-        {/* <Route path="cart" element={<Cart />} /> */}
-        {/* <Route path="login" element={<Login />} />   */}
-        {/* <Route path="profile" element={<Profile />} /> */}
-      </Routes>
-    </main>
+  <LanguageProvider>
+    <BrowserRouter>
+      <Header />
 
-    <Footer />
-  </BrowserRouter>
+      <main className="main-content">
+        <Routes>
+          <Route index element={<Home />} />
+          <Route path="menu" element={<Menu />} />
+          {/* <Route path="cart" element={<Cart />} /> */}
+          {/* <Route path="login" element={<Login />} />   */}
+          {/* <Route path="profile" element={<Profile />} /> */}
+        </Routes>
+      </main>
+
+      <Footer />
+    </BrowserRouter>
+  </LanguageProvider >
+
 );
 
 export default App;

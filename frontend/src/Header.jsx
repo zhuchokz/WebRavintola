@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useLanguage } from './LanguageContext.jsx';
 import './css/Header.css';
 
 const Header = () => {
-    const [lang, setLang] = useState('EN');
+    const { lang, setLang, t } = useLanguage();
     const [isLoggedIn, setIsLoggedIn] = useState(false);
 
     return (
@@ -14,7 +15,7 @@ const Header = () => {
 
             <div className="header-actions">
                 <nav className="header-nav">
-                    <Link to="/menu">Menu</Link>
+                    <Link to="/menu">{t.menu}</Link>
                 </nav>
 
                 <div className="lang-switch">
@@ -35,19 +36,21 @@ const Header = () => {
                 
                 {isLoggedIn && (
                     <div className="header-cart">
-                        <Link to="/cart" className="cart-link">Cart</Link>
+                        <Link to="/cart" className="cart-link">{t.cart}</Link>
                     </div>
                 )}
 
                 <div className="auth-section">
                     {isLoggedIn ? (
                         <div className="logged-in">
-                            <Link to="/profile" className="profile-link">Profile</Link>
-                            <button className="logout-btn" onClick={() => setIsLoggedIn(false)}>Log Out</button>
+                            <Link to="/profile" className="profile-link">{t.profile}</Link>
+                            <button className="logout-btn" onClick={() => setIsLoggedIn(false)}>
+                                {t.logout}
+                            </button>
                         </div>
                     ) : (
                         <button className="login-btn" onClick={() => setIsLoggedIn(true)}>
-                            Log In
+                            {t.login}
                         </button>
                     )}
                 </div>
