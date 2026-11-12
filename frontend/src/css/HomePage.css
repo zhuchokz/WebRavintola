@@ -1,7 +1,7 @@
 .home-container {
     background-color: var(--bg-main);
-    padding: 3vh 3vw;
-    flex-grow: 1;
+    padding: 3vh 2vw;
+    flex-grow: 0.5;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -11,7 +11,7 @@
 
 .home-page {
     width: 100%;
-    max-width: clamp(800px, 75vw, 1600px);
+    max-width: clamp(900px, 90vw, 1800px);
     display: flex;
     flex-direction: column;
     gap: clamp(16px, 3vh, 36px);
@@ -22,7 +22,7 @@
     border: 1px solid var(--border-subtle);
     border-radius: 16px;
     box-shadow: var(--shadow-card);
-    height: clamp(200px, 34vh, 480px);
+    height: clamp(200px, 43vh, 460px);
     padding: 2vh 4vw;
     text-align: center;
     display: flex;
@@ -76,13 +76,14 @@
     border: 1px solid var(--border-subtle);
     border-radius: 14px;
     box-shadow: var(--shadow-card);
-    height: clamp(180px, 25vh, 340px);
-    padding: clamp(16px, 2.2vh, 28px) clamp(14px, 1.5vw, 24px);
+    min-height: clamp(200px, 28vh, 360px);
+    padding: clamp(14px, 2vh, 26px) clamp(16px, 2vw, 30px);
     text-align: center;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
     box-sizing: border-box;
     transition: transform 0.2s ease;
 }
@@ -109,19 +110,21 @@
     background-color: var(--bg-element);
     border: 1px solid var(--border-subtle);
     width: 100%;
-    max-width: clamp(140px, 15vw, 260px);
-    aspect-ratio: 16 / 9;
-    border-radius: 8px;
+    max-width: 100%;
+    flex-grow: 1;
+    min-height: clamp(90px, 14vh, 180px);
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: clamp(0.95rem, 1.2vw, 1.6rem);
+    font-size: clamp(1rem, 1.3vw, 1.7rem);
     font-weight: 500;
     color: var(--text-secondary);
 }
 
 .address-text {
-    font-size: clamp(0.8rem, 0.95vw, 1.15rem);
+    margin: 0;
+    font-size: clamp(0.85rem, 1vw, 1.2rem);
     color: var(--text-muted);
 }
 
@@ -132,7 +135,7 @@
     }
 
     .info-card {
-        height: auto;
+        min-height: auto;
         gap: 14px;
         padding: 22px 16px;
     }
