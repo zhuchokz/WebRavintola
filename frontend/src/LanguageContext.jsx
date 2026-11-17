@@ -18,7 +18,15 @@ const translations = {
         specialsText: 'Here Specials',
         dealsText: 'deals',
         privacy: 'Privacy Policy',
-        photo: 'Photo'
+        photo: 'Photo',
+        cartTitle: 'Cart',
+        howMany: 'How many',
+        description: 'Description',
+        totalCost: 'Total cost',
+        deleteBtn: 'Delete',
+        totalSum: 'Total sum:',
+        payBtn: 'Pay',
+        emptyCart: 'Your cart is empty.',
     },
     FI: {
         menu: 'Ruokalista',
@@ -37,7 +45,15 @@ const translations = {
         specialsText: 'Päivän erikoiset',
         dealsText: 'tarjoukset',
         privacy: 'Tietosuojakäytäntö',
-        photo: 'Kuva'
+        photo: 'Kuva',
+        cartTitle: 'Ostoskori',
+        howMany: 'Määrä',
+        description: 'Kuvaus',
+        totalCost: 'Yhteensä',
+        deleteBtn: 'Poista',
+        totalSum: 'Loppusumma:',
+        payBtn: 'Maksa',
+        emptyCart: 'Ostoskorisi on tyhjä.',
     }
 };
 
