@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import './HomePage.css';
+import sushibg from '../assets/sushibg.jpg';
 
 const HomePage = () => {
     const { t } = useLanguage();
@@ -14,7 +15,10 @@ const HomePage = () => {
     return (
         <div className="home-container">
             <main className="home-page">
-                <section className="hero-section">
+                <section
+                    className="hero-section"
+                    style={{ backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url(${sushibg})` }}
+                >
                     <h1 className="hero-title">{t.welcome}</h1>
                     <Link to="/menu" className="order-btn">
                         {t.startOrder}
