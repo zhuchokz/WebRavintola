@@ -128,6 +128,14 @@
     color: var(--text-muted);
 }
 
+.map-container {
+    width: 100%;
+    height: 180px;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
 @media (max-width: 800px) {
     .info-section {
         grid-template-columns: 1fr;
