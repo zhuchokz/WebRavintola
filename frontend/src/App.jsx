@@ -1,12 +1,12 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { LanguageProvider } from './LanguageContext.jsx';
-import Home from './Homepage.jsx';
-import Header from './Header.jsx';
-import Footer from './Footer.jsx';
-import Menu from './Menu.jsx';
-import Cart from './Cart.jsx';
-import SushiDetails from './SushiDetails.jsx';
-import './css/App.css';
+import { LanguageProvider } from './context/LanguageContext.jsx';
+import Home from './pages/Homepage.jsx';
+import Header from './components/Header.jsx';
+import Footer from './components/Footer.jsx';
+import Menu from './pages/Menu.jsx';
+import Cart from './pages/Cart.jsx';
+import SushiDetails from './pages/SushiDetails.jsx';
+import './App.css';
 
 const App = () => (
   <LanguageProvider>

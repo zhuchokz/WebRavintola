@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useLanguage } from './LanguageContext.jsx';
-import './css/Header.css';
+import { useLanguage } from '../context/LanguageContext.jsx';
+import './Header.css';
 
 const Header = () => {
     const { lang, setLang, t } = useLanguage();

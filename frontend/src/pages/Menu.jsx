@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { useLanguage } from './LanguageContext.jsx';
-import './css/Menu.css';
+import { useLanguage } from '../context/LanguageContext.jsx';
+import './Menu.css';
 
 const Menu = () => {
     const { t } = useLanguage();

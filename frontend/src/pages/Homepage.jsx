@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { useLanguage } from './LanguageContext.jsx';
-import './css/HomePage.css';
+import { useLanguage } from '../context/LanguageContext.jsx';
+import './HomePage.css';
 
 const HomePage = () => {
     const { t } = useLanguage();

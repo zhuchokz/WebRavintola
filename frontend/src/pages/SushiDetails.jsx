@@ -1,6 +1,6 @@
 import { useParams, useLocation, Link } from 'react-router-dom';
-import { useLanguage } from './LanguageContext.jsx';
-import './css/SushiDetails.css';
+import { useLanguage } from '../context/LanguageContext.jsx';
+import './SushiDetails.css';
 
 const SushiDetails = () => {
     const { id } = useParams();

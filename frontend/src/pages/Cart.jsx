@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useLanguage } from './LanguageContext.jsx';
-import './css/Cart.css';
+import { useLanguage } from '../context/LanguageContext.jsx';
+import './Cart.css';
 
 const Cart = () => {
     const { t } = useLanguage();
