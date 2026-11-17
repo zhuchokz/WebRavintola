@@ -5,6 +5,7 @@ import Header from './Header.jsx';
 import Footer from './Footer.jsx';
 import Menu from './Menu.jsx';
 import Cart from './Cart.jsx';
+import SushiDetails from './SushiDetails.jsx';
 import './css/App.css';
 
 const App = () => (
@@ -17,6 +18,7 @@ const App = () => (
           <Route index element={<Home />} />
           <Route path="menu" element={<Menu />} />
           <Route path="cart" element={<Cart />} />
+          <Route path="menu/:id" element={<SushiDetails />} />
           {/* <Route path="login" element={<Login />} />   */}
           {/* <Route path="profile" element={<Profile />} /> */}
         </Routes>

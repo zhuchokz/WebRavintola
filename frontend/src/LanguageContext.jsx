@@ -26,6 +26,11 @@ const translations = {
         totalSum: 'Total sum:',
         payBtn: 'Pay',
         emptyCart: 'Your cart is empty.',
+        ingredients: 'Ingredients',
+        price: 'Price',
+        backToMenu: 'Back to Menu',
+        addToCart: 'Add to Cart',
+        itemNotFound: 'Sushi not found.',
     },
     FI: {
         menu: 'Ruokalista',
@@ -52,6 +57,11 @@ const translations = {
         totalSum: 'Loppusumma:',
         payBtn: 'Maksa',
         emptyCart: 'Ostoskorisi on tyhjä.',
+        ingredients: 'Ainesosat',
+        price: 'Hinta',
+        backToMenu: 'Takaisin ruokalistaan',
+        addToCart: 'Lisää ostoskoriin',
+        itemNotFound: 'Sushia ei löytynyt.',
     }
 };
 

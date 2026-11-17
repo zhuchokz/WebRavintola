@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useLanguage } from './LanguageContext.jsx';
 import './css/Menu.css';
 
@@ -7,7 +8,9 @@ const Menu = () => {
     //tämän sijaan tulee tiedot db:stä
     const sushiItems = Array.from({ length: 15 }, (_, index) => ({
         id: index + 1,
-        name: 'Sushi name',
+        name: `Sushi name ${index + 1}`,
+        description: 'Fresh salmon, sushi rice, nori, avocado, sesame seeds.',
+        price: 12.50,
         image_url: null
     }));
 
@@ -28,9 +31,13 @@ const Menu = () => {
                                     <span>{t.photo}</span>
                                 )}
                             </div>
-                            <p className="menu-item-name">
+                            <Link 
+                                to={`/menu/${item.id}`} 
+                                state={{ item }} 
+                                className="menu-item-link"
+                            >
                                 {item.name}
-                            </p>
+                            </Link>
                         </div>
                     ))}
                 </div>
