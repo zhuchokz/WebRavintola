@@ -6,6 +6,7 @@ import Footer from './components/Footer.jsx';
 import Menu from './pages/Menu.jsx';
 import Cart from './pages/Cart.jsx';
 import SushiDetails from './pages/SushiDetails.jsx';
+import AuthPage from './pages/AuthPage.jsx';
 import './App.css';
 
 const App = () => (
@@ -19,6 +20,8 @@ const App = () => (
           <Route path="menu" element={<Menu />} />
           <Route path="cart" element={<Cart />} />
           <Route path="menu/:id" element={<SushiDetails />} />
+          <Route path="/login" element={<AuthPage mode="login" />} />
+          <Route path="/register" element={<AuthPage mode="register" />} />
           {/* <Route path="login" element={<Login />} />   */}
           {/* <Route path="profile" element={<Profile />} /> */}
         </Routes>

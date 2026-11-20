@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { useLanguage } from '../context/LanguageContext.jsx';
+import { useLanguage } from '../context/useLanguage.js';
 import './HomePage.css';
 import sushibg from '../assets/sushibg.jpg';
 
@@ -15,9 +15,11 @@ const HomePage = () => {
     return (
         <div className="home-container">
             <main className="home-page">
-                <section
+               <section
                     className="hero-section"
-                    style={{ backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url(${sushibg})` }}
+                    style={{ 
+                        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url(${sushibg})` 
+                    }}
                 >
                     <h1 className="hero-title">{t.welcome}</h1>
                     <Link to="/menu" className="order-btn">
@@ -31,7 +33,7 @@ const HomePage = () => {
                             <h2>{t.openingHours}</h2>
                             <span className={`status-badge ${isOpen ? 'open' : 'closed'}`}>
                                 <span className="status-dot"></span>
-                                {isOpen ? (t.openNow || 'Open now') : (t.closedNow || 'Closed')}
+                                {isOpen ? (t.open || 'Open') : (t.closed || t.open || 'Closed')}
                             </span>
                         </div>
 
@@ -59,7 +61,7 @@ const HomePage = () => {
                             />
                             <Marker position={position}>
                                 <Popup>
-                                    Metropolia Sushi Myyrmäki <br /> {'Leiritie 1, 01600 Vantaa'}
+                                    Metropolia SushiMania Myyrmäki <br /> {'Leiritie 1, 01600 Vantaa'}
                                 </Popup>
                             </Marker>
                         </MapContainer>

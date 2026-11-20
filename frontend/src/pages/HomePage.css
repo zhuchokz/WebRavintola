@@ -1,7 +1,7 @@
 .home-container {
     background-color: var(--bg-main);
     padding: 3vh 2vw;
-    flex-grow: 0.5;
+    flex-grow: 1;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -18,12 +18,15 @@
 }
 
 .hero-section {
-    background-color: var(--bg-card);
+    background-color: #000000;
+    background-size: cover;
+    background-position: center 55%;
+    background-repeat: no-repeat;
     border: 1px solid var(--border-subtle);
     border-radius: 16px;
     box-shadow: var(--shadow-card);
-    height: clamp(200px, 43vh, 460px);
-    padding: 2vh 4vw;
+    min-height: clamp(220px, 43vh, 460px);
+    padding: clamp(24px, 4vh, 48px) 4vw;
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -31,13 +34,14 @@
     justify-content: center;
     gap: clamp(20px, 3.5vh, 45px);
     box-sizing: border-box;
+    overflow: hidden;
 }
 
 .hero-title {
     font-size: clamp(1.6rem, 3.4vw, 4.2rem);
     font-weight: 700;
     letter-spacing: -0.02em;
-    color: var(--text-on-accent);
+    color: var(--text-on-accent, #ffffff);
     margin: 0;
     line-height: 1.15;
 }
@@ -57,10 +61,10 @@
 
 .order-btn:hover {
     background-color: var(--bg-element-hover);
-    color: var(--text-on-accent);
+    color: var(--text-on-accent, #ffffff);
     border-color: var(--bg-element-hover);
     transform: translateY(-2px);
-    box-shadow: var(--shadow-btn-hover);
+    box-shadow: var(--shadow-btn-hover, 0 4px 10px rgba(0, 0, 0, 0.16));
 }
 
 .order-btn:active {
@@ -101,21 +105,6 @@
     color: var(--text-primary);
 }
 
-.info-card p {
-    margin: 0.25rem 0;
-    color: var(--text-secondary);
-    font-size: clamp(0.9rem, 1.1vw, 1.35rem);
-    line-height: 1.4;
-}
-
-.leaflet-map-box {
-    width: 100%;
-    height: 200px;
-    border-radius: 10px;
-    border: 1px solid var(--border-subtle);
-    z-index: 1;
-}
-
 .hours-card {
     justify-content: flex-start;
     gap: clamp(14px, 2vh, 22px);
@@ -141,15 +130,15 @@
 }
 
 .status-badge.open {
-    background-color: var(--status-open-bg);
-    color: var(--status-open-text);
-    border: 1px solid var(--status-open-border);
+    background-color: var(--status-open-bg, rgba(34, 197, 94, 0.15));
+    color: var(--status-open-text, #15803d);
+    border: 1px solid var(--status-open-border, rgba(34, 197, 94, 0.4));
 }
 
 .status-badge.closed {
-    background-color: var(--status-closed-bg);
-    color: var(--status-closed-text);
-    border: 1px solid var(--status-closed-border);
+    background-color: var(--status-closed-bg, rgba(239, 68, 68, 0.15));
+    color: var(--status-closed-text, #b91c1c);
+    border: 1px solid var(--status-closed-border, rgba(239, 68, 68, 0.4));
 }
 
 .status-dot {
@@ -160,7 +149,7 @@
 }
 
 @keyframes pulse-green {
-    0% { box-shadow: 0 0 0 0 var(--status-open-pulse); }
+    0% { box-shadow: 0 0 0 0 var(--status-open-pulse, rgba(34, 197, 94, 0.4)); }
     70% { box-shadow: 0 0 0 6px transparent; }
     100% { box-shadow: 0 0 0 0 transparent; }
 }
@@ -169,16 +158,17 @@
     animation: pulse-green 2s infinite;
 }
 
-.hours-list {
+.hours-list,
+.special-content {
     width: 100%;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-top: auto;
-    margin-bottom: auto;
+    margin: auto 0;
 }
 
-.hours-item {
+.hours-item,
+.special-box {
     background-color: var(--bg-element);
     border: 1px solid var(--border-subtle);
     border-radius: 10px;
@@ -186,7 +176,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
@@ -195,49 +184,34 @@
     border-color: var(--bg-element-hover);
 }
 
-.hours-icon {
-    font-size: 1.1rem;
-    line-height: 1;
-}
-
-.hours-item .hours-text {
+.hours-text,
+.special-main-text {
     margin: 0;
     color: var(--text-primary);
     font-weight: 600;
     font-size: clamp(0.9rem, 1.05vw, 1.25rem);
+    line-height: 1.4;
     transition: color 0.2s ease;
 }
 
 .hours-item:hover .hours-text {
-    color: var(--text-on-accent);
+    color: var(--text-on-accent, #ffffff);
 }
 
-.special-content {
+.leaflet-map-box {
     width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: auto;
-    margin-bottom: auto;
-}
-
-.special-box {
-    background-color: var(--bg-element);
-    border: 1px solid var(--border-subtle);
+    flex-grow: 1;
+    min-height: 180px;
     border-radius: 10px;
-    padding: clamp(10px, 1.3vh, 16px) 16px;
+    border: 1px solid var(--border-subtle);
+    z-index: 1;
 }
 
-.special-box .special-main-text {
-    margin: 0;
-    color: var(--text-primary);
-    font-weight: 600;
-}
-
-.special-sub-text {
-    margin: 0;
-    color: var(--text-secondary);
-    font-size: clamp(0.8rem, 0.9vw, 1rem);
+@media (min-width: 1100px) {
+    .hero-section {
+        background-size: contain;
+        background-position: center center;
+    }
 }
 
 @media (max-width: 800px) {
@@ -253,7 +227,7 @@
     }
 
     .hero-section {
-        height: auto;
+        min-height: auto;
         padding: 40px 20px;
     }
 }

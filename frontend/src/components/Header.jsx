@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useLanguage } from '../context/LanguageContext.jsx';
+import { useLanguage } from '../context/useLanguage.js';
 import './Header.css';
 
 const Header = () => {
@@ -23,35 +23,44 @@ const Header = () => {
                         className={`lang-btn ${lang === 'EN' ? 'active-lang' : ''}`}
                         onClick={() => setLang('EN')}
                     >
-                        En
+                        <img src="/enFlag.png" alt="EN" className="icon-flag" />
                     </button>
                     <span>/</span>
                     <button
                         className={`lang-btn ${lang === 'FI' ? 'active-lang' : ''}`}
                         onClick={() => setLang('FI')}
                     >
-                        Fi
+                        <img src="/fiFlag.png" alt="FI" className="icon-flag" />
                     </button>
                 </div>
-                
-                {isLoggedIn && (
-                    <div className="header-cart">
-                        <Link to="/cart" className="cart-link">{t.cart}</Link>
-                    </div>
-                )}
+
+                <div className="header-cart">
+                    <Link to="/cart" className="cart-link">
+                        <span>{t.cart}</span>
+                        <img src="/cart.png" alt="Cart" className="icon" />
+                    </Link>
+                </div>
 
                 <div className="auth-section">
                     {isLoggedIn ? (
                         <div className="logged-in">
-                            <Link to="/profile" className="profile-link">{t.profile}</Link>
+                            <Link to="/profile" className="profile-link">
+                                <span>{t.profile}</span>
+                                <img src="/profile.png" alt="Profile" className="icon" />
+                            </Link>
                             <button className="logout-btn" onClick={() => setIsLoggedIn(false)}>
                                 {t.logout}
                             </button>
                         </div>
                     ) : (
-                        <button className="login-btn" onClick={() => setIsLoggedIn(true)}>
-                            {t.login}
-                        </button>
+                        <div className="logged-out">
+                            <Link to="/login" className="login-btn">
+                                {t.login}
+                            </Link>
+                            <Link to="/register" className="register-btn">
+                                {t.register}
+                            </Link>
+                        </div>
                     )}
                 </div>
             </div>

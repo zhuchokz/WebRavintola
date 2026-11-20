@@ -1,4 +1,5 @@
-import { createContext, useState, useContext } from 'react';
+import { useState } from 'react';
+import { LanguageContext } from './useLanguage.js';
 
 const translations = {
     EN: {
@@ -31,6 +32,45 @@ const translations = {
         backToMenu: 'Back to Menu',
         addToCart: 'Add to Cart',
         itemNotFound: 'Sushi not found.',
+        open: 'Open',
+        closed: 'Closed',
+        filterAll: 'All',
+        filterLactoseFree: 'Lactose-free (L)',
+        filterGlutenFree: 'Gluten-free (G)',
+        filterVegan: 'Vegan (V)',
+        filterSpicy: 'Spicy',
+        sortDefault: 'Sort: Default',
+        sortPriceAsc: 'Price: Low to High',
+        sortPriceDesc: 'Price: High to Low',
+        sortName: 'Name: A-Z',
+        noItems: 'No sushi found matching your filters.',
+        orderSummary: 'Order Summary',
+        subtotal: 'Subtotal:',
+        discount: 'Discount:',
+        vatIncluded: 'VAT (14% included):',
+        delivery: 'Delivery:',
+        free: 'Free',
+        deliveryDetails: 'Delivery Details',
+        fullName: 'Full Name',
+        fullNamePlaceholder: 'Your full name',
+        phone: 'Phone Number',
+        phonePlaceholder: '+358 00 000 0000',
+        deliveryAddress: 'Delivery Address',
+        addressPlaceholder: 'Street, apartment, postal code',
+        orderComment: 'Comment (optional)',
+        commentPlaceholder: 'Door code, floor, allergy notes...',
+        fillRequiredFields: 'Please fill in your name, phone, and address.',
+        register: 'Register',
+        email: 'Email',
+        emailPlaceholder: 'you@example.com',
+        password: 'Password',
+        passwordPlaceholder: '••••••••',
+        confirmPassword: 'Confirm Password',
+        noAccount: "Don't have an account?",
+        haveAccount: 'Already have an account?',
+        switchToRegister: 'Register',
+        switchToLogin: 'Log In',
+        passwordsMismatch: 'Passwords do not match.',
     },
     FI: {
         menu: 'Ruokalista',
@@ -62,10 +102,47 @@ const translations = {
         backToMenu: 'Takaisin ruokalistaan',
         addToCart: 'Lisää ostoskoriin',
         itemNotFound: 'Sushia ei löytynyt.',
+        open: 'Avoinna',
+        closed: 'Suljettu',
+        filterAll: 'Kaikki',
+        filterLactoseFree: 'Laktoositon (L)',
+        filterGlutenFree: 'Gluteeniton (G)',
+        filterVegan: 'Vegaaninen (V)',
+        filterSpicy: 'Tulinen',
+        sortDefault: 'Järjestä: Oletus',
+        sortPriceAsc: 'Hinta: Halvin ensin',
+        sortPriceDesc: 'Hinta: Kallein ensin',
+        sortName: 'Nimi: A-Ö',
+        noItems: 'Valituilla suodattimilla ei löytynyt tuotteita.',
+        orderSummary: 'Tilauksen yhteenveto',
+        subtotal: 'Välisumma:',
+        discount: 'Alennus:',
+        vatIncluded: 'ALV (14% sisältyy):',
+        delivery: 'Toimitus:',
+        free: 'Ilmainen',
+        deliveryDetails: 'Toimitustiedot',
+        fullName: 'Koko nimi',
+        fullNamePlaceholder: 'Sinun koko nimi',
+        phone: 'Puhelinnumero',
+        phonePlaceholder: '+358 00 000 0000',
+        deliveryAddress: 'Toimitusosoite',
+        addressPlaceholder: 'Katuosoite, asunto, postinumero',
+        orderComment: 'Lisätiedot (valinnainen)',
+        commentPlaceholder: 'Ovikoodi, kerros, allergiat...',
+        fillRequiredFields: 'Täytä nimesi, puhelinnumerosi ja toimitusosoitteesi.',
+        register: 'Rekisteröidy',
+        email: 'Sähköposti',
+        emailPlaceholder: 'sinä@esimerkki.fi',
+        password: 'Salasana',
+        passwordPlaceholder: '••••••••',
+        confirmPassword: 'Vahvista salasana',
+        noAccount: 'Eikö sinulla ole tiliä?',
+        haveAccount: 'Onko sinulla jo tili?',
+        switchToRegister: 'Rekisteröidy',
+        switchToLogin: 'Kirjaudu sisään',
+        passwordsMismatch: 'Salasanat eivät täsmää.',
     }
 };
-
-const LanguageContext = createContext();
 
 export const LanguageProvider = ({ children }) => {
     const [lang, setLang] = useState('EN');
@@ -77,5 +154,3 @@ export const LanguageProvider = ({ children }) => {
         </LanguageContext.Provider>
     );
 };
-
-export const useLanguage = () => useContext(LanguageContext);
