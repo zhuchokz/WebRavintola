@@ -1,0 +1,4 @@
+# Tietokantatiedosto syntyy npm run db:init -komennolla, ei versioida
+*.db
+*.db-wal
+*.db-shm
