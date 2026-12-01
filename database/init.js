@@ -1,35 +1,31 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { DB_CONFIG, ensureDatabase, pool, closePool } from "./index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const dbPath = process.env.DB_PATH ?? path.join(__dirname, "ravintola.db");
 
-// Vain kehityksessä: aloita aina puhtaalta pöydältä.
-if (fs.existsSync(dbPath)) {
-  fs.rmSync(dbPath);
-  console.log("Vanha tietokanta poistettu.");
-}
+// Luo tietokanta, jos sitä ei vielä ole (esim. ensimmäinen ajo omalla koneella).
+await ensureDatabase();
 
-// Import vasta poiston jälkeen, jotta yhteys avataan uuteen tiedostoon.
-const { db } = await import("./index.js");
-// Skeema on erillään JS-koodista: <repo>/database/schema.sql
-const schemaPath = path.join(__dirname, "schema.sql");
-const schema = fs.readFileSync(schemaPath, "utf8");
-db.exec(schema);
+// Skeema pudottaa ja luo taulut uudelleen: sama tiedosto toimii myös HeidiSQL:ssä.
+const schema = fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8");
+await pool.query(schema);
 
-const tables = db
-  .prepare(
-    "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
-  )
-  .all();
-const indexes = db
-  .prepare(
-    "SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx_%'",
-  )
-  .all();
-
-console.log(
-  `Skeema luotu: ${tables.length} taulua, ${indexes.length} indeksiä.`,
+const [[tables]] = await pool.query(
+  `SELECT COUNT(*) AS c FROM information_schema.tables WHERE table_schema = ?`,
+  [DB_CONFIG.database],
 );
-console.log(`Tiedosto: ${dbPath}`);
+const [[indexes]] = await pool.query(
+  `SELECT COUNT(DISTINCT index_name) AS c FROM information_schema.statistics
+   WHERE table_schema = ? AND index_name LIKE 'idx_%'`,
+  [DB_CONFIG.database],
+);
+
+console.log("Skeema luotu:");
+console.log(`  ${Number(tables.c)} taulua, ${Number(indexes.c)} indeksiä`);
+console.log(
+  `  Tietokanta: ${DB_CONFIG.database} (${DB_CONFIG.user}@${DB_CONFIG.host}:${DB_CONFIG.port})`,
+);
+
+await closePool();

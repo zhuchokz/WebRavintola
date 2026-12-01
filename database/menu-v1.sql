@@ -1,21 +1,23 @@
--- Sushimania-ruokalista: 30 annosta.
+-- Sushimania-ruokalista v1: 32 annosta (MariaDB).
 --
--- Aja oma kone:
---   sqlite3 database/ravintola.db < database/menu-v1.sql
--- tai koko kannan uudelleenluonti:
---   npm run db:reset   (seed.js ajaa tämän tiedoston)
+-- Ajo HeidiSQL:ssä: valitse tietokanta -> File -> Run SQL file -> menu-v1.sql
+-- Ajo terminaalista:  cd backend && npm run db:seed   (seed.js ajaa tämän tiedoston)
+-- Koko kanta uusiksi: cd backend && npm run db:reset
 --
 -- Kategoriat: sushit = nigiri | maki | rolls | sets, juomat = drinks (erikseen).
 -- contains_allergens: englanniksi, pilkkueroteltu. '' = ei allergeeneja, NULL = ei tiedossa.
+-- Hinnat: DECIMAL(6,2), eli 5.00 = 5,00 €.
 
-PRAGMA foreign_keys = ON;
+SET NAMES utf8mb4;
 
-BEGIN TRANSACTION;
+START TRANSACTION;
 
 -- Vanha lista pois. order_items.menu_item_id -> NULL, mutta nimi ja hinta
 -- säilyvät rivin snapshotissa, joten vanhat tilaukset eivät muutu.
 DELETE FROM menu_items;
-DELETE FROM sqlite_sequence WHERE name = 'menu_items';
+
+-- Id:t alkavat taas yhdestä, jotta lista on jokaisella koneella samannäköinen.
+ALTER TABLE menu_items AUTO_INCREMENT = 1;
 
 INSERT INTO menu_items
   (name, name_fi, description, description_fi, category, price,
@@ -57,9 +59,10 @@ VALUES
   -- Juomat (oma kategoria, näytetään erikseen)
   ('Green tea', 'Vihreä tee', 'Hot green tea', 'Kuuma vihreä tee', 'drinks', 3.00, 1, 1, 1, 0, '', 1),
   ('Green tea lemonade', 'Vihreä tee -limunadi', 'Oishi green tea lemonade', 'Oishi vihreä tee -limunadi', 'drinks', 4.00, 1, 1, 1, 0, '', 1),
-  ('Hot matcha', 'Kuuma matcha', 'Hot matcha', 'Kuuma matcha', 'drinks', 4.00, 1, 1, 1, 0, '', 1),
+  ('Hot matcha', 'Kuuma matcha', 'Hot matcha, whisked in water', 'Kuuma matcha, veteen vatkattuna', 'drinks', 4.00, 1, 1, 1, 0, '', 1),
+  ('Matcha latte', 'Matcha latte', 'Matcha with milk, hot or iced', 'Matcha maidolla, kuumana tai jäisenä', 'drinks', 6.50, 0, 1, 0, 0, 'milk', 1),
   ('Coke', 'Coca-Cola', 'Coca-Cola 0,33 l', 'Coca-Cola 0,33 l', 'drinks', 3.00, 1, 1, 1, 0, '', 1),
   ('Kombucha', 'Kombucha', 'Kombucha', 'Kombucha', 'drinks', 5.00, 1, 1, 1, 0, '', 1),
-  ('Milk', 'Maito', 'Milk 0,5 l', 'Maito 0,5 l', 'drinks', 2.50, 0, 1, 0, 0, 'milk', 1);
+  ('Milk 1 l', 'Maito 1 l', 'Valio kevytmaito 1 l', 'Valio kevytmaito 1 l', 'drinks', 3.50, 0, 1, 0, 0, 'milk', 1);
 
 COMMIT;
