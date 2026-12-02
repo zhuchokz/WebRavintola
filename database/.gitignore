@@ -1,4 +1,6 @@
-# Tietokantatiedosto syntyy npm run db:init -komennolla, ei versioida
+node_modules
+
+# Vanhat SQLite-tiedostot: kanta on nyt MariaDB:ssä, nämä eivät ole käytössä
 *.db
 *.db-wal
 *.db-shm
