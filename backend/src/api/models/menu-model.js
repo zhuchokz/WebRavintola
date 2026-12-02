@@ -1,9 +1,14 @@
-import { db } from "../../../../database/index.js";
+import { pool } from "../../../../database/index.js";
 
-const getAllMenuItems = (filters = {}) => {
+/**
+ * Fetch menu items from MariaDB with optional category, dietary, and sort filters.
+ * Used by Menu.jsx to list dishes and drinks.
+ */
+const getAllMenuItems = async (filters = {}) => {
   const conditions = [];
   const params = [];
 
+  // By default, only return dishes marked as available in the kitchen
   if (filters.availableOnly) {
     conditions.push("is_available = 1");
   }
@@ -29,7 +34,7 @@ const getAllMenuItems = (filters = {}) => {
     sql += ` WHERE ${conditions.join(" AND ")}`;
   }
 
-  // Sorting matching LanguageContext.js
+  // Sort options matching the frontend LanguageContext filter dropdown
   switch (filters.sort) {
     case "price_asc":
       sql += " ORDER BY price ASC, id ASC";
@@ -44,21 +49,34 @@ const getAllMenuItems = (filters = {}) => {
       sql += " ORDER BY category ASC, id ASC";
   }
 
-  return db.prepare(sql).all(...params);
+  const [rows] = await pool.query(sql, params);
+  return rows;
 };
 
-const getMenuItemById = (id) => {
-  return db.prepare("SELECT * FROM menu_items WHERE id = ?").get(id);
+/**
+ * Fetch a single dish by its primary key ID (used by SushiDetails.jsx).
+ */
+const getMenuItemById = async (id) => {
+  const [rows] = await pool.query("SELECT * FROM menu_items WHERE id = ?", [
+    id,
+  ]);
+  return rows[0] || null;
 };
 
-const getMenuCategories = () => {
-  return db
-    .prepare("SELECT DISTINCT category FROM menu_items ORDER BY category")
-    .all()
-    .map((row) => row.category);
+/**
+ * Return all distinct menu categories currently in the database.
+ */
+const getMenuCategories = async () => {
+  const [rows] = await pool.query(
+    "SELECT DISTINCT category FROM menu_items ORDER BY category",
+  );
+  return rows.map((row) => row.category);
 };
 
-const addMenuItem = (item) => {
+/**
+ * Admin: Insert a new dish into menu_items and return the newly created row.
+ */
+const addMenuItem = async (item) => {
   const {
     name,
     name_fi = null,
@@ -75,14 +93,12 @@ const addMenuItem = (item) => {
     is_available = 1,
   } = item;
 
-  const result = db
-    .prepare(
-      `INSERT INTO menu_items 
-       (name, name_fi, description, description_fi, category, price, image_url, 
-        lactose_free, gluten_free, vegan, spicy, contains_allergens, is_available)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .run(
+  const [result] = await pool.query(
+    `INSERT INTO menu_items 
+     (name, name_fi, description, description_fi, category, price, image_url, 
+      lactose_free, gluten_free, vegan, spicy, contains_allergens, is_available)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
       name,
       name_fi,
       description,
@@ -96,46 +112,57 @@ const addMenuItem = (item) => {
       spicy ? 1 : 0,
       contains_allergens,
       is_available ? 1 : 0,
-    );
+    ],
+  );
 
-  return getMenuItemById(Number(result.lastInsertRowid));
+  return getMenuItemById(result.insertId);
 };
 
-const updateMenuItem = (id, updates) => {
-  const existing = getMenuItemById(id);
+/**
+ * Admin: Update an existing dish by merging incoming changes with current values.
+ */
+const updateMenuItem = async (id, updates) => {
+  const existing = await getMenuItemById(id);
   if (!existing) return null;
 
   const merged = { ...existing, ...updates };
-  db.prepare(
+  await pool.query(
     `UPDATE menu_items SET
        name = ?, name_fi = ?, description = ?, description_fi = ?,
        category = ?, price = ?, image_url = ?,
        lactose_free = ?, gluten_free = ?, vegan = ?, spicy = ?,
        contains_allergens = ?, is_available = ?
      WHERE id = ?`,
-  ).run(
-    merged.name,
-    merged.name_fi,
-    merged.description,
-    merged.description_fi,
-    merged.category,
-    merged.price,
-    merged.image_url,
-    merged.lactose_free ? 1 : 0,
-    merged.gluten_free ? 1 : 0,
-    merged.vegan ? 1 : 0,
-    merged.spicy ? 1 : 0,
-    merged.contains_allergens,
-    merged.is_available ? 1 : 0,
-    id,
+    [
+      merged.name,
+      merged.name_fi,
+      merged.description,
+      merged.description_fi,
+      merged.category,
+      merged.price,
+      merged.image_url,
+      merged.lactose_free ? 1 : 0,
+      merged.gluten_free ? 1 : 0,
+      merged.vegan ? 1 : 0,
+      merged.spicy ? 1 : 0,
+      merged.contains_allergens,
+      merged.is_available ? 1 : 0,
+      id,
+    ],
   );
 
   return getMenuItemById(id);
 };
 
-const deleteMenuItem = (id) => {
-  const result = db.prepare("DELETE FROM menu_items WHERE id = ?").run(id);
-  return result.changes > 0;
+/**
+ * Admin: Delete a dish by ID.
+ * Note: Existing orders keep their name_snapshot and price even if a dish is deleted.
+ */
+const deleteMenuItem = async (id) => {
+  const [result] = await pool.query("DELETE FROM menu_items WHERE id = ?", [
+    id,
+  ]);
+  return result.affectedRows > 0;
 };
 
 export {

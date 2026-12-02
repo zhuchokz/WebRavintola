@@ -1,12 +1,16 @@
-import express from 'express';
-import menuRouter from './routes/menu-router.js';
+import express from "express";
+import menuRouter from "./routes/menu-router.js";
+import orderRouter from './routes/order-router.js';
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
-  res.json({ message: 'SushiMania API ready' });
+// Base health-check route for /api
+router.get("/", (req, res) => {
+  res.json({ message: "SushiMania API ready" });
 });
 
-router.use('/menu', menuRouter);
+// Feature routers (authRouter will be mounted here once merged)
+router.use("/menu", menuRouter);
+router.use("/orders", orderRouter);
 
 export default router;

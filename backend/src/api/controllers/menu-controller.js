@@ -7,9 +7,10 @@ import {
   deleteMenuItem,
 } from '../models/menu-model.js';
 
-const getMenu = (req, res, next) => {
+// GET /api/menu — Public list of available dishes (pass ?all=true in admin panel to see hidden items)
+const getMenu = async (req, res, next) => {
   try {
-    const items = getAllMenuItems({
+    const items = await getAllMenuItems({
       category: req.query.category,
       lactose_free: req.query.lactose_free,
       gluten_free: req.query.gluten_free,
@@ -24,18 +25,20 @@ const getMenu = (req, res, next) => {
   }
 };
 
-const getCategories = (req, res, next) => {
+// GET /api/menu/categories — Public list of categories
+const getCategories = async (req, res, next) => {
   try {
-    const categories = getMenuCategories();
+    const categories = await getMenuCategories();
     res.json(categories);
   } catch (error) {
     next(error);
   }
 };
 
-const getSingleMenuItem = (req, res, next) => {
+// GET /api/menu/:id — Single dish details
+const getSingleMenuItem = async (req, res, next) => {
   try {
-    const item = getMenuItemById(Number(req.params.id));
+    const item = await getMenuItemById(Number(req.params.id));
     if (!item) {
       const error = new Error('Sushi item not found');
       error.status = 404;
@@ -47,10 +50,11 @@ const getSingleMenuItem = (req, res, next) => {
   }
 };
 
-const postMenuItem = (req, res, next) => {
+// POST /api/menu — Admin: Create a new dish (supports optional Multer image upload)
+const postMenuItem = async (req, res, next) => {
   try {
     const imageUrl = req.file ? `/uploads/${req.file.filename}` : req.body.image_url || null;
-    const newItem = addMenuItem({
+    const newItem = await addMenuItem({
       ...req.body,
       price: Number(req.body.price),
       image_url: imageUrl,
@@ -61,14 +65,15 @@ const postMenuItem = (req, res, next) => {
   }
 };
 
-const putMenuItem = (req, res, next) => {
+// PUT /api/menu/:id — Admin: Update dish details or image
+const putMenuItem = async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const updates = { ...req.body };
     if (updates.price !== undefined) updates.price = Number(updates.price);
     if (req.file) updates.image_url = `/uploads/${req.file.filename}`;
 
-    const updated = updateMenuItem(id, updates);
+    const updated = await updateMenuItem(id, updates);
     if (!updated) {
       const error = new Error('Menu item not found');
       error.status = 404;
@@ -80,9 +85,10 @@ const putMenuItem = (req, res, next) => {
   }
 };
 
-const removeMenuItem = (req, res, next) => {
+// DELETE /api/menu/:id — Admin: Remove dish from menu
+const removeMenuItem = async (req, res, next) => {
   try {
-    const deleted = deleteMenuItem(Number(req.params.id));
+    const deleted = await deleteMenuItem(Number(req.params.id));
     if (!deleted) {
       const error = new Error('Menu item not found');
       error.status = 404;
