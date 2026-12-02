@@ -1,0 +1,17 @@
+### 1. Get all 31 menu items
+GET http://localhost:5000/api/menu
+
+### 2. Get all categories
+GET http://localhost:5000/api/menu/categories
+
+### 3. Filter by category + vegan
+GET http://localhost:5000/api/menu?category=nigiri&vegan=true
+
+### 4. Sort by price (lowest first)
+GET http://localhost:5000/api/menu?sort=price_asc
+
+### 5. Get single dish details (Salmon nigiri)
+GET http://localhost:5000/api/menu/1
+
+### 6. Test 404 error for non-existent dish
+GET http://localhost:5000/api/menu/999
