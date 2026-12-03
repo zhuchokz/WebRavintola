@@ -13,6 +13,7 @@ import {authenticateToken, isAdmin} from '../../middlewares/authentication.js';
 import {validationErrors} from '../../middlewares/error-handlers.js';
 
 const userRouter = express.Router();
+// userRouter.get('/users', getCategories);
 
 const forceCustomerRole = (req, res, next) => {
   req.body = {...(req.body || {}), role: 'customer'};

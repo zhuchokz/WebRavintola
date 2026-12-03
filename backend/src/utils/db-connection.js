@@ -14,4 +14,11 @@ const pool = mysql.createPool({
 
 // Creating a promise of a connection pool
 const promisePool = pool.promise();
+
+// Close the pool
+const closePool = async () => {
+  await promisePool.end();
+};
+
 export default promisePool;
+export {closePool};

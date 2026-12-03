@@ -13,7 +13,7 @@ router.get('/', (req, res) => {
 // Feature routers (authRouter will be mounted here once merged)
 router.use('/menu', menuRouter);
 router.use('/orders', orderRouter);
-router.use('/user', userRouter);
+router.use('/users', userRouter);
 
 // router.use('/register')
 
