@@ -160,8 +160,8 @@ const putUser = async (req, res) => {
     }
 
     if (body.role !== undefined) {
-      if (body.role !== 'admin') {
-        const error = new Error('Role must be admin');
+      if (!allowedRoles.has(body.role)) {
+        const error = new Error('Role must be customer, moderator, or admin');
         error.status = 400;
         throw error;
       }

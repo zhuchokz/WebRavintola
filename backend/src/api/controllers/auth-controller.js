@@ -2,7 +2,7 @@ import jwt from 'jsonwebtoken';
 import 'dotenv/config';
 import bcrypt from 'bcrypt';
 import process from 'node:process';
-import {createCustomer, findUserByEmail} from '../models/user-model.js';
+import {createUser, findUserByEmail} from '../models/user-model.js';
 
 // Register page
 const register = async (req, res, next) => {
@@ -27,11 +27,12 @@ const register = async (req, res, next) => {
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const userId = await createCustomer({
+    const userId = await createUser({
       name: name.trim(),
       email: normalizedEmail,
       passwordHash,
       phone: phone?.trim() || null,
+      role: 'customer',
     });
 
     return res.status(201).json({
@@ -76,9 +77,13 @@ const login = async (req, res, next) => {
       role: user.role,
     };
 
-    const token = jwt.sign(safeUser, process.env.JWT_SECRET, {
-      expiresIn: '24h',
-    });
+    const token = jwt.sign(
+      {id: user.id, role: user.role},
+      process.env.JWT_SECRET,
+      {
+        expiresIn: '1h',
+      }
+    );
 
     // Issue session or cookie/token here, then return safe user fields (no password_hash)
     return res.status(200).json({user: safeUser, token});
