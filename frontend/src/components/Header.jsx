@@ -1,11 +1,38 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/useLanguage.js';
 import './Header.css';
 
 const Header = () => {
     const { lang, setLang, t } = useLanguage();
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const [user, setUser] = useState(() => {
+        try {
+            return JSON.parse(localStorage.getItem('user')) || null;
+        } catch {
+            return null;
+        }
+    });
+
+    useEffect(() => {
+        try {
+            setUser(JSON.parse(localStorage.getItem('user')) || null);
+        } catch {
+            setUser(null);
+        }
+    }, [location]);
+
+    const handleLogout = () => {
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
+        setUser(null);
+        navigate('/');
+    };
+
+    const isAdmin = user?.role === 'admin';
+    const isModerator = user?.role === 'moderator';
 
     return (
         <header className="main-header">
@@ -16,6 +43,17 @@ const Header = () => {
             <div className="header-actions">
                 <nav className="header-nav">
                     <Link to="/menu">{t.menu}</Link>
+
+                    {isAdmin && (
+                        <Link to="/admin" className="panel-link">
+                            {t.adminPanel || 'Admin Panel'}
+                        </Link>
+                    )}
+                    {isModerator && (
+                        <Link to="/moderator" className="panel-link">
+                            {t.modPanel || 'Moderator'}
+                        </Link>
+                    )}
                 </nav>
 
                 <div className="lang-switch">
@@ -42,13 +80,13 @@ const Header = () => {
                 </div>
 
                 <div className="auth-section">
-                    {isLoggedIn ? (
+                    {user ? (
                         <div className="logged-in">
                             <Link to="/profile" className="profile-link">
                                 <span>{t.profile}</span>
                                 <img src="/profile.png" alt="Profile" className="icon" />
                             </Link>
-                            <button className="logout-btn" onClick={() => setIsLoggedIn(false)}>
+                            <button className="logout-btn" onClick={handleLogout}>
                                 {t.logout}
                             </button>
                         </div>

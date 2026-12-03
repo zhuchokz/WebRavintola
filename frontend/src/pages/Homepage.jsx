@@ -4,6 +4,8 @@ import 'leaflet/dist/leaflet.css';
 import { useLanguage } from '../context/useLanguage.js';
 import './HomePage.css';
 import sushibg from '../assets/sushibg.jpg';
+import { useSpecialDeals } from '../context/SpecialDealsContext.jsx';
+
 
 const HomePage = () => {
     const { t } = useLanguage();
@@ -11,14 +13,14 @@ const HomePage = () => {
 
     const currentHour = new Date().getHours();
     const isOpen = currentHour >= 10 && currentHour < 21;
-
+    const { todayDeal, todayKey } = useSpecialDeals();
     return (
         <div className="home-container">
             <main className="home-page">
-               <section
+                <section
                     className="hero-section"
-                    style={{ 
-                        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url(${sushibg})` 
+                    style={{
+                        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url(${sushibg})`
                     }}
                 >
                     <h1 className="hero-title">{t.welcome}</h1>
@@ -68,10 +70,18 @@ const HomePage = () => {
                     </div>
 
                     <div className="info-card special-card">
-                        <h2>{t.lunchSpecial}</h2>
+                        <div className="card-header-with-badge">
+                            <h2>{t.lunchSpecial}</h2>
+                            <span className="status-badge open">
+                                {t.days?.[todayKey] || todayKey} • -{todayDeal.discountPercent}%
+                            </span>
+                        </div>
                         <div className="special-content">
                             <div className="special-box">
-                                <p className="special-main-text">{t.specialsText}</p>
+                                <p className="special-main-text">{todayDeal.title}</p>
+                            </div>
+                            <div className="special-box">
+                                <p className="special-main-text">{todayDeal.description}</p>
                             </div>
                         </div>
                     </div>
