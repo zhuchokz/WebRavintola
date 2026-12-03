@@ -73,5 +73,4 @@ export {
   createUser,
   updateUser,
   deleteUser,
-  createCustomer,
 };

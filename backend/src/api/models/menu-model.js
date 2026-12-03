@@ -1,4 +1,4 @@
-import {promisePool} from '../../utils/db-connection.js';
+import promisePool from '../../utils/db-connection.js';
 
 /**
  * Fetch menu items from MariaDB with optional category, dietary, and sort filters.

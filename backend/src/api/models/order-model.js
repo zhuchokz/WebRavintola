@@ -1,4 +1,4 @@
-import {promisePool} from '../../utils/db-connection.js';
+import promisePool from '../../utils/db-connection.js';
 
 /**
  * Fetch a single order along with all its ordered line items (order_items).
