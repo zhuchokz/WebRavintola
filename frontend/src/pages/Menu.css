@@ -31,13 +31,41 @@
     font-weight: 600;
 }
 
+.menu-category-filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.menu-filter-btn {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-size: clamp(0.9rem, 1vw, 1.1rem);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.menu-filter-btn:hover {
+    background-color: var(--bg-element);
+}
+
+.menu-filter-btn.active {
+    background-color: var(--bg-element-hover);
+    color: var(--text-on-accent, #ffffff);
+    border-color: var(--bg-element-hover);
+}
+
 .menu-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: clamp(15px, 2vw, 30px);
     width: 100%;
 }
-
 .menu-card {
     background-color: var(--bg-card);
     border: 1px solid var(--border-subtle);
@@ -48,13 +76,20 @@
     align-items: center;
     gap: clamp(6px, 1vh, 10px);
     box-sizing: border-box;
-    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, border-color 0.2s ease;
     cursor: pointer;
 }
 
 .menu-card:hover {
     transform: translateY(-3px);
     box-shadow: var(--shadow-btn);
+    border-color: var(--bg-element-hover);
+}
+
+.menu-card:hover .menu-item-link {
+    color: var(--bg-element-hover);
 }
 
 .menu-image-placeholder {
@@ -98,6 +133,30 @@
 .menu-item-link:hover {
     color: var(--bg-element-hover);
     text-decoration: underline;
+}
+
+.menu-item-price {
+    font-size: clamp(0.9rem, 1.05vw, 1.15rem);
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+.menu-diet-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    margin-top: auto;
+}
+
+.diet-tag {
+    background-color: var(--bg-element);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
 }
 
 @media (max-width: 1024px) {

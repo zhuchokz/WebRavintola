@@ -8,27 +8,38 @@ import Cart from './pages/Cart.jsx';
 import SushiDetails from './pages/SushiDetails.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import './App.css';
-
+import DrinksPage from './pages/DrinksPage.jsx';
+import ModeratorPage from './pages/adminpages/ModeratorPage.jsx';
+import AdminPage from './pages/adminpages/AdminPage.jsx';
+import { SpecialDealsProvider } from './context/SpecialDealsContext.jsx';
 const App = () => (
   <LanguageProvider>
-    <BrowserRouter>
-      <Header />
+    <SpecialDealsProvider>
 
-      <main className="main-content">
-        <Routes>
-          <Route index element={<Home />} />
-          <Route path="menu" element={<Menu />} />
-          <Route path="cart" element={<Cart />} />
-          <Route path="menu/:id" element={<SushiDetails />} />
-          <Route path="/login" element={<AuthPage mode="login" />} />
-          <Route path="/register" element={<AuthPage mode="register" />} />
-          {/* <Route path="login" element={<Login />} />   */}
-          {/* <Route path="profile" element={<Profile />} /> */}
-        </Routes>
-      </main>
+      <BrowserRouter>
+        <Header />
 
-      <Footer />
-    </BrowserRouter>
+        <main className="main-content">
+          <Routes>
+            <Route index element={<Home />} />
+
+            <Route path="/menu" element={<Menu />} />
+            <Route path="drinks" element={<DrinksPage />} />
+            <Route path="cart" element={<Cart />} />
+            <Route path="menu/:id" element={<SushiDetails />} />
+            <Route path="/login" element={<AuthPage mode="login" />} />
+            <Route path="/register" element={<AuthPage mode="register" />} />
+            <Route path="/moderator" element={<ModeratorPage />} />
+            <Route path="/admin" element={<AdminPage />} />
+            {/* <Route path="login" element={<Login />} />   */}
+            {/* <Route path="profile" element={<Profile />} /> */}
+          </Routes>
+        </main>
+
+        <Footer />
+      </BrowserRouter>
+    </SpecialDealsProvider>
+
   </LanguageProvider >
 
 );
