@@ -1,33 +1,33 @@
-import { pool } from "../../../../database/index.js";
+import {promisePool} from '../../utils/db-connection.js';
 
 /**
  * Fetch a single order along with all its ordered line items (order_items).
  */
 const getOrderById = async (orderId) => {
-  const [orders] = await pool.query(
+  const [orders] = await promisePool.query(
     `SELECT id, user_id, customer_name, phone, address, comment, status, total, created_at
      FROM orders WHERE id = ?`,
-    [orderId],
+    [orderId]
   );
   if (orders.length === 0) return null;
 
-  const [items] = await pool.query(
+  const [items] = await promisePool.query(
     `SELECT id, menu_item_id, name_snapshot, price, quantity
      FROM order_items WHERE order_id = ?`,
-    [orderId],
+    [orderId]
   );
 
-  return { ...orders[0], items };
+  return {...orders[0], items};
 };
 
 /**
  * Admin: Fetch all orders newest-first.
  */
 const getAllOrders = async () => {
-  const [rows] = await pool.query(
+  const [rows] = await promisePool.query(
     `SELECT id, user_id, customer_name, phone, address, comment, status, total, created_at
      FROM orders
-     ORDER BY created_at DESC, id DESC`,
+     ORDER BY created_at DESC, id DESC`
   );
   return rows;
 };
@@ -36,18 +36,18 @@ const getAllOrders = async () => {
  * Customer: Fetch order history for a logged-in user (used by Profile.jsx).
  */
 const getOrdersByUserId = async (userId) => {
-  const [orders] = await pool.query(
+  const [orders] = await promisePool.query(
     `SELECT id, customer_name, phone, address, comment, status, total, created_at
      FROM orders
      WHERE user_id = ?
      ORDER BY created_at DESC, id DESC`,
-    [userId],
+    [userId]
   );
 
   for (const order of orders) {
-    const [items] = await pool.query(
-      "SELECT id, menu_item_id, name_snapshot, price, quantity FROM order_items WHERE order_id = ?",
-      [order.id],
+    const [items] = await promisePool.query(
+      'SELECT id, menu_item_id, name_snapshot, price, quantity FROM order_items WHERE order_id = ?',
+      [order.id]
     );
     order.items = items;
   }
@@ -69,7 +69,7 @@ const createOrder = async ({
   comment = null,
   items,
 }) => {
-  const connection = await pool.getConnection();
+  const connection = await promisePool.getConnection();
   try {
     await connection.beginTransaction();
 
@@ -81,14 +81,14 @@ const createOrder = async ({
       const menuItemId = Number(line.menu_item_id ?? line.id);
       const quantity = Number(line.quantity);
       const [rows] = await connection.query(
-        "SELECT id, name, price, is_available FROM menu_items WHERE id = ?",
-        [menuItemId],
+        'SELECT id, name, price, is_available FROM menu_items WHERE id = ?',
+        [menuItemId]
       );
       const dbItem = rows[0];
 
       if (!dbItem || dbItem.is_available !== 1) {
         const err = new Error(
-          `Menu item #${menuItemId} is unavailable or does not exist`,
+          `Menu item #${menuItemId} is unavailable or does not exist`
         );
         err.status = 400;
         throw err;
@@ -110,7 +110,7 @@ const createOrder = async ({
     const [orderResult] = await connection.query(
       `INSERT INTO orders (user_id, customer_name, phone, address, comment, status, total)
        VALUES (?, ?, ?, ?, ?, 'new', ?)`,
-      [user_id, customer_name, phone, address, comment || null, total],
+      [user_id, customer_name, phone, address, comment || null, total]
     );
     const orderId = orderResult.insertId;
 
@@ -125,7 +125,7 @@ const createOrder = async ({
           line.name_snapshot,
           line.price,
           line.quantity,
-        ],
+        ]
       );
     }
 
@@ -148,9 +148,9 @@ const createOrder = async ({
  * Admin: Update order status ('new' -> 'preparing' -> 'ready' -> 'picked_up' / 'cancelled').
  */
 const updateOrderStatus = async (orderId, status) => {
-  const [result] = await pool.query(
-    "UPDATE orders SET status = ? WHERE id = ?",
-    [status, orderId],
+  const [result] = await promisePool.query(
+    'UPDATE orders SET status = ? WHERE id = ?',
+    [status, orderId]
   );
   if (result.affectedRows === 0) return null;
   return getOrderById(orderId);
