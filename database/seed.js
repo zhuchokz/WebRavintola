@@ -17,8 +17,24 @@ try {
   await connection.query("SET FOREIGN_KEY_CHECKS = 1");
 
   // Ruokalista tulee yhdestä tiedostosta, jotta seed ja käsin ajo antavat saman datan.
-  const menuSql = fs.readFileSync(path.join(__dirname, "menu-v1.sql"), "utf8");
+ 
+
+const menuSql = fs.readFileSync(path.join(__dirname, "menu-v1.sql"), "utf8");
   await connection.query(menuSql);
+
+  const imgDir = path.join(__dirname, "img");
+  for (const file of fs.readdirSync(imgDir)) {
+    const match = file.match(/^(\d+)_/);
+    if (!match) continue;
+    const menuId = Number(match[1]);
+    const imageUrl = encodeURI(`/img/${file}`);
+    await connection.query(
+      "UPDATE menu_items SET image_url = ? WHERE id = ?",
+      [imageUrl, menuId],
+    );
+  }
+
+
 
   const itemId = async (name) => {
     const [rows] = await connection.query(
