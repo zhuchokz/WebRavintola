@@ -3,6 +3,7 @@ import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/useLanguage.js';
 import { useSpecialDeals } from '../context/SpecialDealsContext.jsx';
 import { DietLegend, DietTags } from '../components/DietTags.jsx';
+import { apiUrl } from '../utils/api.js';
 import './SushiDetails.css';
 
 const SushiDetails = () => {
@@ -24,7 +25,7 @@ const SushiDetails = () => {
             return;
         }
 
-        fetch(`/api/menu/${id}`)
+        fetch(apiUrl(`/api/menu/${id}`))
             .then((res) => {
                 if (!res.ok) throw new Error('Not found');
                 return res.json();
