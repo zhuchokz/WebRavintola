@@ -47,6 +47,18 @@ const isAdmin = (req, res, next) => {
   next();
 };
 
+// Middleware, that checks for a moderator role
+const isMod = (req, res, next) => {
+  const role = res.locals.user?.role;
+  if (role !== 'moderator') {
+    //  && role !== 'admin'
+    const error = new Error('Moderator privileges required');
+    error.status = 403;
+    return next(error);
+  }
+  next();
+};
+
 // Middleware, that allows only account creators or admins change their info
 const authorizeSelfOrAdmin = (req, res, next) => {
   const user = res.locals.user;
@@ -86,6 +98,7 @@ export {
   authenticateToken,
   optionalAuth,
   isAdmin,
+  isMod,
   authorizeSelfOrAdmin,
   authorizeUserUpdate,
 };
