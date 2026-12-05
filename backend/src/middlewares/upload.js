@@ -2,9 +2,10 @@ import multer from 'multer';
 import sharp from 'sharp';
 import path from 'node:path';
 
+// Multer middleware for storage path and save data
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, 'uploads/');
+    cb(null, 'uploads/'); // TO BE CHANGED to external storage because of limited allowed space on Azure disk
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
@@ -13,6 +14,7 @@ const storage = multer.diskStorage({
   },
 });
 
+// Multer middleware for uploading with limit of 10MB
 const upload = multer({
   storage,
   limits: {
@@ -29,6 +31,7 @@ const upload = multer({
   },
 });
 
+// Multer middleware that creates a thumbnail, reshapes the image
 const createThumbnail = async (req, res, next) => {
   if (!req.file) {
     return next();
@@ -39,7 +42,7 @@ const createThumbnail = async (req, res, next) => {
     const thumbnailPath = `${filePath}_thumb.png`;
 
     await sharp(filePath)
-      .resize(300, 300, { fit: 'cover' })
+      .resize(300, 300, {fit: 'cover'})
       .png()
       .toFile(thumbnailPath);
 
@@ -49,4 +52,4 @@ const createThumbnail = async (req, res, next) => {
   }
 };
 
-export { upload, createThumbnail };
+export {upload, createThumbnail};

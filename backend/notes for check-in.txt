@@ -1,0 +1,20 @@
+Static review: there are several important issues to address before relying on the backend. I reviewed the code, but didn’t run it against a database.
+
+Fix first
+Public registration can assign a privileged role. In user-router.js, forceCustomerRole is defined but isn’t used on POST /. Meanwhile, user-controller.js accepts role from the request; its role check is commented out. A caller could try to register as an admin. Force the role to customer in the controller, and use the router middleware as an extra safeguard.
+
+User role rules don’t agree. The database allows customer, moderator, and admin in schema.sql, the router validates all three, but putUser currently accepts only admin. Align the controller and router with the roles you intend to support. Keep role changes admin-only; the current self-update middleware is a good place to enforce that.
+
+Deleting a user depends on the request body. The route restricts DELETE /:id to admins, but deleteUser also requires req.body.role === 'admin'. DELETE requests often have no body, so this can fail even for an authenticated admin. Authorization should come from the verified token and route middleware, not a client-supplied role.
+
+Order details are publicly readable. GET /api/orders/:id has no authentication or ownership check in order-router.js. The controller returns customer contact and delivery details. Restrict access to the order’s owner or an admin; sequential IDs make guessing orders easier.
+
+Menu listing appears to crash. menu-model.js calls promisepromisePool.query in getAllMenuItems, but the imported variable is promisePool. That will cause a runtime error on menu-list requests.
+
+Also worth addressing
+The public menu route lets callers use ?all=true to see unavailable items, and fetching a single item doesn’t filter unavailable items. See menu-controller.js and menu-router.js.
+auth-controller.js has register/login handlers, but api/index.js doesn’t mount auth routes. Login/JWT issuance therefore isn’t reachable through the API yet.
+upload.js trusts the uploaded MIME type, which clients can spoof. Restrict formats and verify the actual image; avoid serving uploaded SVGs as trusted same-origin content. For Azure, local uploads may also be lost on restart or unavailable across instances—consider Blob Storage.
+server.js enables CORS for every origin. Limit this to your deployed frontend origin.
+The JWT currently includes name, email, and phone. JWT payloads are readable, not encrypted; consider including only the ID and role. Use a short expiry, especially for role-bearing tokens.
+There’s a useful transactional order-creation flow and parameterized SQL in the models. Add tests for authorization, public registration role assignment, order privacy, and invalid input; the backend currently only has a menu HTTP test 

@@ -1,38 +1,20 @@
-import { useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/useLanguage.js';
+import useAuth from '../context/useAuth.js';
 import './Header.css';
 
 const Header = () => {
     const { lang, setLang, t } = useLanguage();
     const navigate = useNavigate();
-    const location = useLocation();
-
-    const [user, setUser] = useState(() => {
-        try {
-            return JSON.parse(localStorage.getItem('user')) || null;
-        } catch {
-            return null;
-        }
-    });
-
-    useEffect(() => {
-        try {
-            setUser(JSON.parse(localStorage.getItem('user')) || null);
-        } catch {
-            setUser(null);
-        }
-    }, [location]);
+    const {user, logout} = useAuth();
 
     const handleLogout = () => {
-        localStorage.removeItem('user');
-        localStorage.removeItem('token');
-        setUser(null);
+        logout();
         navigate('/');
     };
 
     const isAdmin = user?.role === 'admin';
-    const isModerator = user?.role === 'moderator';
+    const canAccessModerator = isAdmin || user?.role === 'moderator';
 
     return (
         <header className="main-header">
@@ -49,7 +31,7 @@ const Header = () => {
                             {t.adminPanel || 'Admin Panel'}
                         </Link>
                     )}
-                    {isModerator && (
+                    {canAccessModerator && (
                         <Link to="/moderator" className="panel-link">
                             {t.modPanel || 'Moderator'}
                         </Link>
