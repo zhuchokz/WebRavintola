@@ -9,23 +9,28 @@ const readUser = () => {
   }
 };
 
+const readToken = () => localStorage.getItem('token') || null;
+
 const AuthProvider = ({children}) => {
   const [user, setUser] = useState(readUser);
+  const [token, setToken] = useState(readToken);
 
-  const login = (nextUser, token) => {
+  const login = (nextUser, nextToken) => {
     localStorage.setItem('user', JSON.stringify(nextUser));
-    localStorage.setItem('token', token);
+    localStorage.setItem('token', nextToken);
     setUser(nextUser);
+    setToken(nextToken);
   };
 
   const logout = () => {
     localStorage.removeItem('user');
     localStorage.removeItem('token');
     setUser(null);
+    setToken(null);
   };
 
   return (
-    <AuthContext.Provider value={{user, login, logout}}>
+    <AuthContext.Provider value={{user, token, login, logout}}>
       {children}
     </AuthContext.Provider>
   );
