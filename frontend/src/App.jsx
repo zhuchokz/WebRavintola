@@ -1,5 +1,5 @@
-import {BrowserRouter, Routes, Route} from 'react-router-dom';
-import {LanguageProvider} from './context/LanguageContext.jsx';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { LanguageProvider } from './context/LanguageContext.jsx';
 import Home from './pages/Homepage.jsx';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
@@ -11,9 +11,10 @@ import './App.css';
 import DrinksPage from './pages/DrinksPage.jsx';
 import ModeratorPage from './pages/adminpages/ModeratorPage.jsx';
 import AdminPage from './pages/adminpages/AdminPage.jsx';
-import {AuthProvider} from './context/AuthContext.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
-import {SpecialDealsProvider} from './context/SpecialDealsContext.jsx';
+import { SpecialDealsProvider } from './context/SpecialDealsContext.jsx';
+import Profile from './pages/ProfilePage.jsx';
 const App = () => (
   <LanguageProvider>
     <SpecialDealsProvider>
@@ -31,6 +32,14 @@ const App = () => (
               <Route path="menu/:id" element={<SushiDetails />} />
               <Route path="/login" element={<AuthPage mode="login" />} />
               <Route path="/register" element={<AuthPage mode="register" />} />
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedRoute allowedRoles={['customer', 'moderator', 'admin']}>
+                    <Profile />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="/moderator"
                 element={
