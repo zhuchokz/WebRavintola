@@ -1,12 +1,12 @@
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { useLanguage } from "../context/useLanguage.js";
-import MenuSectionSwitch from "../components/MenuSectionSwitch.jsx";
-import { DietLegend, DietTags } from "../components/DietTags.jsx";
-import "./Menu.css";
+import {useState, useEffect} from 'react';
+import {Link} from 'react-router-dom';
+import {useLanguage} from '../context/useLanguage.js';
+import MenuSectionSwitch from '../components/MenuSectionSwitch.jsx';
+import {DietLegend, DietTags} from '../components/DietTags.jsx';
+import './Menu.css';
 
 const DrinksPage = () => {
-  const { lang, t } = useLanguage();
+  const {lang, t} = useLanguage();
 
   // Live drinks fetched from MariaDB, plus loading/error UI states
   const [drinks, setDrinks] = useState([]);
@@ -19,19 +19,19 @@ const DrinksPage = () => {
 
     async function loadDrinks() {
       try {
-        const res = await fetch("/api/menu", { signal: controller.signal });
-        if (!res.ok) throw new Error("Failed to load drinks");
+        const res = await fetch('/api/menu', {signal: controller.signal});
+        if (!res.ok) throw new Error('Failed to load drinks');
 
         const data = await res.json();
 
         // Keep only available items in the 'drinks' category
         const drinkItems = data.filter(
-          (item) => item.category === "drinks" && item.is_available !== 0,
+          (item) => item.category === 'drinks' && item.is_available !== 0
         );
 
         setDrinks(drinkItems);
       } catch (err) {
-        if (err.name === "AbortError") return;
+        if (err.name === 'AbortError') return;
         setError(err.message);
       } finally {
         if (!controller.signal.aborted) {
@@ -52,30 +52,30 @@ const DrinksPage = () => {
         <MenuSectionSwitch />
         <DietLegend />
 
-        <h1 className="menu-title">{t.drinks || "Drinks"}</h1>
+        <h1 className="menu-title">{t.drinks || 'Drinks'}</h1>
 
-        {loading && <p>{t.loading || "Loading..."}</p>}
+        {loading && <p>{t.loading || 'Loading...'}</p>}
         {error && <p>{error}</p>}
 
         {!loading && !error && (
           <div className="menu-grid">
             {drinks.map((item) => {
               const title =
-                lang === "FI" && item.name_fi ? item.name_fi : item.name;
+                lang === 'FI' && item.name_fi ? item.name_fi : item.name;
 
               return (
                 <Link
                   key={item.id}
                   to={`/menu/${item.id}`}
                   // Pass the full database object (including image_url) to SushiDetails
-                  state={{ item }}
+                  state={{item}}
                   className="menu-card"
                 >
                   <div className="menu-image-placeholder">
                     {item.image_url ? (
                       <img src={item.image_url} alt={title} loading="lazy" />
                     ) : (
-                      <span>{t.photo || "Photo"}</span>
+                      <span>{t.photo || 'Photo'}</span>
                     )}
                   </div>
 
