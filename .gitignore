@@ -23,3 +23,12 @@ dist-ssr
 *.sln
 *.sw?
 
+# Backend environment & local SQLite DB
+.env
+database/*.db
+database/*.db-wal
+database/*.db-shm
+
+# Uploaded menu images
+backend/uploads/*
+!backend/uploads/.gitkeep

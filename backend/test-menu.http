@@ -1,0 +1,38 @@
+### 1. Check all 32 MariaDB menu items
+GET http://localhost:5000/api/menu
+
+
+### 2. Get all categories
+GET http://localhost:5000/api/menu/categories
+
+### 3. Filter by category + vegan
+GET http://localhost:5000/api/menu?category=nigiri&vegan=true
+
+### 4. Sort by price (lowest first)
+GET http://localhost:5000/api/menu?sort=price_asc
+
+### 5. Get single dish details (Salmon nigiri)
+GET http://localhost:5000/api/menu/1
+
+### 6. Test 404 error for non-existent dish
+GET http://localhost:5000/api/menu/999
+
+
+### 7. Check seeded sample order (#1 Matti Meikäläinen)
+GET http://localhost:5000/api/orders/1
+
+### 8. Place a new guest order (Subtotal 35.00 € -> 10% discount -> Total 31.50 €)
+###
+POST http://localhost:5000/api/orders
+Content-Type: application/json
+
+{
+  "customer_name": "Maija Meikäläinen",
+  "phone": "+358 40 987 6543",
+  "address": "Leiritie 1, 01600 Vantaa",
+  "comment": "Leave at front desk",
+  "items": [
+    { "id": 1, "quantity": 2 },
+    { "id": 15, "quantity": 2 }
+  ]
+}

@@ -26,7 +26,7 @@ CREATE TABLE users (
   email         VARCHAR(190) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
   phone         VARCHAR(30)  NULL,
-  role          ENUM('customer','admin') NOT NULL DEFAULT 'customer',
+  role          ENUM('customer','moderator', 'admin') NOT NULL DEFAULT 'customer',
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email)
