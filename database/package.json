@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Sushimania-tietokanta: skeema, seed, tarkistus ja API:n kyselyt",
+  "scripts": {
+    "db:deals": "node special-deals-check.js"
+  },
   "dependencies": {
     "bcrypt": "^6.0.0",
     "dotenv": "^18.0.10",

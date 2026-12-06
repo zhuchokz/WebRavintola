@@ -1,0 +1,37 @@
+{
+  "monday": {
+    "menuItemId": 1,
+    "discountPercent": 20,
+    "customNote": "Uusi alku!"
+  },
+  "tuesday": {
+    "menuItemId": 2,
+    "discountPercent": 15,
+    "customNote": "Kokin valinta"
+  },
+  "wednesday": {
+    "menuItemId": 3,
+    "discountPercent": 18,
+    "customNote": "Viikon keskitarjous"
+  },
+  "thursday": {
+    "menuItemId": 4,
+    "discountPercent": 25,
+    "customNote": "Torstain erikoistarjous"
+  },
+  "friday": {
+    "menuItemId": 5,
+    "discountPercent": 15,
+    "customNote": "Perjantain herkku"
+  },
+  "saturday": {
+    "menuItemId": 6,
+    "discountPercent": 10,
+    "customNote": "Viikonloppuboksi"
+  },
+  "sunday": {
+    "menuItemId": 7,
+    "discountPercent": 15,
+    "customNote": "Sunnuntai combo"
+  }
+}
