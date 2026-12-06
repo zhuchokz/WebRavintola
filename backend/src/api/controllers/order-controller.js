@@ -31,7 +31,7 @@ const postOrder = async (req, res, next) => {
   }
 };
 
-// GET /api/orders — Admin / moderator (??): List all customer orders
+// GET /api/orders — Moderator or admin: List all customer orders
 const getOrders = async (req, res, next) => {
   try {
     const orders = await getAllOrders();
@@ -66,7 +66,7 @@ const getSingleOrder = async (req, res, next) => {
   }
 };
 
-// PATCH /api/orders/:id/status — Admin / moderator: Update order status
+// PATCH /api/orders/:id/status — Moderator or admin: Update order status
 const patchOrderStatus = async (req, res, next) => {
   try {
     const updated = await updateOrderStatus(

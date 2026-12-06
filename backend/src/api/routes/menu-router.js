@@ -8,7 +8,10 @@ import {
   putMenuItem,
   removeMenuItem,
 } from '../controllers/menu-controller.js';
-import {authenticateToken, isAdmin} from '../../middlewares/authentication.js';
+import {
+  authenticateToken,
+  isMod,
+} from '../../middlewares/authentication.js';
 import {upload, createThumbnail} from '../../middlewares/upload.js';
 import {validationErrors} from '../../middlewares/error-handlers.js';
 
@@ -23,7 +26,7 @@ menuRouter
   .get(getMenu)
   .post(
     authenticateToken,
-    isAdmin,
+    isMod,
     upload.single('image'),
     body('name')
       .trim()
@@ -55,7 +58,7 @@ menuRouter
   )
   .put(
     authenticateToken,
-    isAdmin,
+    isMod,
     upload.single('image'),
     param('id')
       .isInt({min: 1})
@@ -71,7 +74,7 @@ menuRouter
   )
   .delete(
     authenticateToken,
-    isAdmin,
+    isMod,
     param('id')
       .isInt({min: 1})
       .withMessage('Menu item ID must be a positive integer'),

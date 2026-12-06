@@ -1,128 +1,216 @@
-import { useState } from 'react';
-import { useLanguage } from '../../context/useLanguage.js';
+import {useEffect, useState} from 'react';
+import {useLanguage} from '../../context/useLanguage.js';
 import MenuManager from './MenuManager.jsx';
 import SpecialDealsManager from './SpecialDealsManager.jsx';
+import {apiFetch} from '../../utils/api.js';
 
 import './DashboardPages.css';
 
 const ModeratorPage = () => {
-    const { t } = useLanguage();
-    const [activeSection, setActiveSection] = useState('orders');
-    const [filterStatus, setFilterStatus] = useState('all');
+  const {t} = useLanguage();
+  const [activeSection, setActiveSection] = useState('orders');
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
+  const [ordersError, setOrdersError] = useState('');
+  const [savingOrderId, setSavingOrderId] = useState(null);
 
-    const [orders, setOrders] = useState([
-        {
-            id: 1042,
-            customer: 'Matti Meikäläinen',
-            phone: '+358 40 123 4567',
-            address: 'Leiritie 1, 01600 Vantaa',
-            items: '2x Salmon Nigiri, 1x Philadelphia Roll',
-            total: 21.50,
-            status: 'new',
-            time: '13:40'
-        },
-        {
-            id: 1041,
-            customer: 'Anna Virtanen',
-            phone: '+358 50 987 6543',
-            address: 'Mannerheimintie 20, Helsinki',
-            items: '1x Tokyo Set (16 pcs), 2x Ramune Original',
-            total: 30.30,
-            status: 'preparing',
-            time: '13:25'
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadOrders = async () => {
+      try {
+        const response = await apiFetch('/api/orders', {
+          signal: controller.signal,
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error?.message || data.error || 'Failed to load orders'
+          );
         }
-    ]);
+        if (!Array.isArray(data)) {
+          throw new Error('Unexpected orders response from server');
+        }
 
-    const handleStatusChange = (id, newStatus) => {
-        setOrders((prev) =>
-            prev.map((order) => (order.id === id ? { ...order, status: newStatus } : order))
-        );
+        setOrders(data);
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          setOrdersError(error.message || 'Failed to load orders');
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setOrdersLoading(false);
+        }
+      }
     };
 
-    const filteredOrders = filterStatus === 'all'
-        ? orders
-        : orders.filter((o) => o.status === filterStatus);
+    loadOrders();
+    return () => controller.abort();
+  }, []);
 
-    return (
-        <div className="dash-container">
-            <div className="dash-page">
-                <h1 className="dash-title">{t.modPanelTitle}</h1>
+  const handleStatusChange = async (id, status) => {
+    setSavingOrderId(id);
+    setOrdersError('');
 
-                <div className="dash-tabs">
-                    <button
-                        className={`dash-tab-btn ${activeSection === 'orders' ? 'active' : ''}`}
-                        onClick={() => setActiveSection('orders')}
-                    >
-                        {t.tabOrders || 'Orders'}
-                    </button>
-                    <button
-                        className={`dash-tab-btn ${activeSection === 'menu' ? 'active' : ''}`}
-                        onClick={() => setActiveSection('menu')}
-                    >
-                        {t.tabMenuManage}
-                    </button>
-                    <button
-                        className={`dash-tab-btn ${activeSection === 'deals' ? 'active' : ''}`}
-                        onClick={() => setActiveSection('deals')}
-                    >
-                        {t.tabSpecialDeals}
-                    </button>
-                </div>
-                {activeSection === 'deals' && <SpecialDealsManager />}
-                
-                {activeSection === 'orders' ? (
-                    <>
-                        <div className="dash-tabs">
-                            {['all', 'new', 'preparing', 'ready', 'completed'].map((st) => (
-                                <button
-                                    key={st}
-                                    className={`dash-tab-btn ${filterStatus === st ? 'active' : ''}`}
-                                    onClick={() => setFilterStatus(st)}
-                                >
-                                    {st === 'all' ? t.filterAll : t[`status${st.charAt(0).toUpperCase() + st.slice(1)}`]}
-                                </button>
-                            ))}
-                        </div>
+    try {
+      const response = await apiFetch(`/api/orders/${id}/status`, {
+        method: 'PATCH',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({status}),
+      });
+      const data = await response.json();
 
-                        <div className="orders-grid">
-                            {filteredOrders.map((order) => (
-                                <div key={order.id} className="dash-card order-card">
-                                    <div className="order-card-header">
-                                        <strong>{t.orderId} #{order.id}</strong>
-                                        <span className="order-time">{order.time}</span>
-                                    </div>
+      if (!response.ok) {
+        throw new Error(
+          data.error?.message || data.error || 'Failed to update order status'
+        );
+      }
+      if (!data.order) {
+        throw new Error('Unexpected order response from server');
+      }
 
-                                    <div className="order-card-body">
-                                        <p><strong>{t.customer}:</strong> {order.customer} ({order.phone})</p>
-                                        <p><strong>{t.deliveryAddress}:</strong> {order.address}</p>
-                                        <p className="order-items-list"><strong>{t.items}:</strong> {order.items}</p>
-                                    </div>
+      setOrders((currentOrders) =>
+        currentOrders.map((order) =>
+          order.id === data.order.id ? data.order : order
+        )
+      );
+    } catch (error) {
+      setOrdersError(error.message || 'Failed to update order status');
+    } finally {
+      setSavingOrderId(null);
+    }
+  };
 
-                                    <div className="order-card-footer">
-                                        <strong className="order-total">{order.total.toFixed(2)} €</strong>
+  const filteredOrders =
+    filterStatus === 'all'
+      ? orders
+      : orders.filter((o) => o.status === filterStatus);
 
-                                        <select
-                                            className={`status-select status-${order.status}`}
-                                            value={order.status}
-                                            onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                                        >
-                                            <option value="new">{t.statusNew}</option>
-                                            <option value="preparing">{t.statusPreparing}</option>
-                                            <option value="ready">{t.statusReady}</option>
-                                            <option value="completed">{t.statusCompleted}</option>
-                                            <option value="cancelled">{t.statusCancelled}</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </>
-                ) : (
-                    <MenuManager />
-                )}
-            </div>
+  return (
+    <div className="dash-container">
+      <div className="dash-page">
+        <h1 className="dash-title">{t.modPanelTitle}</h1>
+
+        <div className="dash-tabs">
+          <button
+            className={`dash-tab-btn ${activeSection === 'orders' ? 'active' : ''}`}
+            onClick={() => setActiveSection('orders')}
+          >
+            {t.tabOrders || 'Orders'}
+          </button>
+          <button
+            className={`dash-tab-btn ${activeSection === 'menu' ? 'active' : ''}`}
+            onClick={() => setActiveSection('menu')}
+          >
+            {t.tabMenuManage}
+          </button>
+          <button
+            className={`dash-tab-btn ${activeSection === 'deals' ? 'active' : ''}`}
+            onClick={() => setActiveSection('deals')}
+          >
+            {t.tabSpecialDeals}
+          </button>
         </div>
-    );
+        {activeSection === 'deals' && <SpecialDealsManager />}
+
+        {activeSection === 'orders' ? (
+          <>
+            <div className="dash-tabs">
+              {[
+                'all',
+                'new',
+                'preparing',
+                'ready',
+                'picked_up',
+                'cancelled',
+              ].map((st) => (
+                <button
+                  key={st}
+                  className={`dash-tab-btn ${filterStatus === st ? 'active' : ''}`}
+                  onClick={() => setFilterStatus(st)}
+                >
+                  {st === 'all'
+                    ? t.filterAll || 'All'
+                    : st === 'picked_up'
+                      ? t.statusPickedUp || 'Picked up'
+                      : t[
+                          `status${st.charAt(0).toUpperCase() + st.slice(1)}`
+                        ] || st}
+                </button>
+              ))}
+            </div>
+
+            <div className="orders-grid">
+              {ordersError && <p role="alert">{ordersError}</p>}
+              {ordersLoading ? (
+                <p>{t.pleaseWait || 'Loading orders...'}</p>
+              ) : filteredOrders.length === 0 && !ordersError ? (
+                <p>{t.noOrders || 'No orders found.'}</p>
+              ) : (
+                filteredOrders.map((order) => (
+                  <div key={order.id} className="dash-card order-card">
+                    <div className="order-card-header">
+                      <strong>
+                        {t.orderId} #{order.id}
+                      </strong>
+                      <span className="order-time">
+                        {new Date(order.created_at).toLocaleString()}
+                      </span>
+                    </div>
+
+                    <div className="order-card-body">
+                      <p>
+                        <strong>{t.customer}:</strong> {order.customer_name} (
+                        {order.phone})
+                      </p>
+                      <p>
+                        <strong>{t.deliveryAddress}:</strong> {order.address}
+                      </p>
+                      <p className="order-items-list">
+                        <strong>{t.items}:</strong>{' '}
+                        {order.items
+                          ?.map(
+                            (item) => `${item.quantity}x ${item.name_snapshot}`
+                          )
+                          .join(', ') || '—'}
+                      </p>
+                    </div>
+
+                    <div className="order-card-footer">
+                      <strong className="order-total">
+                        {Number(order.total).toFixed(2)} €
+                      </strong>
+
+                      <select
+                        className={`status-select status-${order.status}`}
+                        value={order.status}
+                        disabled={savingOrderId !== null}
+                        onChange={(e) =>
+                          handleStatusChange(order.id, e.target.value)
+                        }
+                      >
+                        <option value="new">{t.statusNew}</option>
+                        <option value="preparing">{t.statusPreparing}</option>
+                        <option value="ready">{t.statusReady}</option>
+                        <option value="picked_up">{t.statusPickedUp}</option>
+                        <option value="cancelled">{t.statusCancelled}</option>
+                      </select>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </>
+        ) : activeSection === 'menu' ? (
+          <MenuManager />
+        ) : (
+          <SpecialDealsManager />
+        )}
+      </div>
+    </div>
+  );
 };
 
 export default ModeratorPage;

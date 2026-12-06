@@ -47,11 +47,10 @@ const isAdmin = (req, res, next) => {
   next();
 };
 
-// Middleware, that checks for a moderator role
+// Middleware, that checks for a moderator or admin role
 const isMod = (req, res, next) => {
   const role = res.locals.user?.role;
-  if (role !== 'moderator') {
-    //  && role !== 'admin'
+  if (role !== 'moderator' && role !== 'admin') {
     const error = new Error('Moderator privileges required');
     error.status = 403;
     return next(error);

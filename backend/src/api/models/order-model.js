@@ -21,7 +21,7 @@ const getOrderById = async (orderId) => {
 };
 
 /**
- * Admin: Fetch all orders newest-first.
+ * Fetch all orders newest-first for moderators and admins.
  */
 const getAllOrders = async () => {
   const [rows] = await promisePool.query(
@@ -29,6 +29,28 @@ const getAllOrders = async () => {
      FROM orders
      ORDER BY created_at DESC, id DESC`
   );
+
+  if (rows.length === 0) return rows;
+
+  const orderIds = rows.map((order) => order.id);
+  const [items] = await promisePool.query(
+    `SELECT id, order_id, menu_item_id, name_snapshot, price, quantity
+     FROM order_items
+     WHERE order_id IN (?)
+     ORDER BY order_id, id`,
+    [orderIds]
+  );
+  const itemsByOrder = new Map();
+  for (const item of items) {
+    const orderItems = itemsByOrder.get(item.order_id) || [];
+    orderItems.push(item);
+    itemsByOrder.set(item.order_id, orderItems);
+  }
+
+  for (const order of rows) {
+    order.items = itemsByOrder.get(order.id) || [];
+  }
+
   return rows;
 };
 
@@ -145,7 +167,7 @@ const createOrder = async ({
 };
 
 /**
- * Admin: Update order status ('new' -> 'preparing' -> 'ready' -> 'picked_up' / 'cancelled').
+ * Update order status ('new' -> 'preparing' -> 'ready' -> 'picked_up' / 'cancelled').
  */
 const updateOrderStatus = async (orderId, status) => {
   const [result] = await promisePool.query(

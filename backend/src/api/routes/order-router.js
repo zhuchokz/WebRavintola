@@ -10,7 +10,7 @@ import {
 import {
   authenticateToken,
   optionalAuth,
-  isAdmin,
+  isMod,
 } from '../../middlewares/authentication.js';
 import {validationErrors} from '../../middlewares/error-handlers.js';
 
@@ -22,7 +22,7 @@ orderRouter.get('/my', authenticateToken, getMyOrders);
 // Order router: default checkpoint with 'GET all orders', 'POST a new order' endpoints
 orderRouter
   .route('/')
-  .get(authenticateToken, isAdmin, getOrders)
+  .get(authenticateToken, isMod, getOrders)
   .post(
     optionalAuth,
     body('customer_name')
@@ -55,6 +55,8 @@ orderRouter
 orderRouter
   .route('/:id')
   .get(
+    authenticateToken,
+    isMod,
     param('id')
       .isInt({min: 1})
       .withMessage('Order ID must be a positive integer'),
@@ -66,7 +68,7 @@ orderRouter
 orderRouter.patch(
   '/:id/status',
   authenticateToken,
-  isAdmin,
+  isMod,
   param('id')
     .isInt({min: 1})
     .withMessage('Order ID must be a positive integer'),
