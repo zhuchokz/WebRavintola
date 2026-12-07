@@ -3,6 +3,7 @@ import {Link} from 'react-router-dom';
 import {useLanguage} from '../context/useLanguage.js';
 import MenuSectionSwitch from '../components/MenuSectionSwitch.jsx';
 import {DietLegend, DietTags} from '../components/DietTags.jsx';
+import {apiUrl} from '../utils/api.js';
 import './Menu.css';
 
 const DrinksPage = () => {
@@ -19,7 +20,9 @@ const DrinksPage = () => {
 
     async function loadDrinks() {
       try {
-        const res = await fetch('/api/menu', {signal: controller.signal});
+        const res = await fetch(apiUrl('/api/menu'), {
+          signal: controller.signal,
+        });
         if (!res.ok) throw new Error('Failed to load drinks');
 
         const data = await res.json();

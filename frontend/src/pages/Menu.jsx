@@ -3,6 +3,7 @@ import {Link} from 'react-router-dom';
 import {useLanguage} from '../context/useLanguage.js';
 import MenuSectionSwitch from '../components/MenuSectionSwitch.jsx';
 import {DietLegend, DietTags} from '../components/DietTags.jsx';
+import {apiUrl} from '../utils/api.js';
 import './Menu.css';
 
 const Menu = () => {
@@ -20,8 +21,9 @@ const Menu = () => {
 
     async function loadMenu() {
       try {
-        // Forwarded to Express (:5000) via Vite's dev proxy
-        const res = await fetch('/api/menu', {signal: controller.signal});
+        const res = await fetch(apiUrl('/api/menu'), {
+          signal: controller.signal,
+        });
         if (!res.ok) throw new Error('Failed to load menu');
 
         const data = await res.json();
