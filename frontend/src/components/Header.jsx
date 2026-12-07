@@ -7,7 +7,7 @@ import './Header.css';
 const Header = () => {
     const { lang, setLang, t } = useLanguage();
     const navigate = useNavigate();
-    const {user, logout} = useAuth();
+    const {user, logout } = useAuth();
     const { totalCount } = useCart();
 
     const handleLogout = () => {
@@ -23,8 +23,22 @@ const Header = () => {
             <div className="header-logo">
                 <Link to="/">SushiMania</Link>
             </div>
-
             <div className="header-actions">
+            <div className="lang-switch">
+                <button
+                    className={`lang-btn ${lang === 'EN' ? 'active-lang' : ''}`}
+                    onClick={() => setLang('EN')}
+                >
+                    <img src="/enFlag.png" alt="EN" className="icon-flag" />
+                </button>
+                <span>/</span>
+                <button
+                    className={`lang-btn ${lang === 'FI' ? 'active-lang' : ''}`}
+                    onClick={() => setLang('FI')}
+                >
+                    <img src="/fiFlag.png" alt="FI" className="icon-flag" />
+                </button>
+            </div>
                 <nav className="header-nav">
                     <Link to="/menu">{t.menu}</Link>
 
@@ -40,21 +54,7 @@ const Header = () => {
                     )}
                 </nav>
 
-                <div className="lang-switch">
-                    <button
-                        className={`lang-btn ${lang === 'EN' ? 'active-lang' : ''}`}
-                        onClick={() => setLang('EN')}
-                    >
-                        <img src="/enFlag.png" alt="EN" className="icon-flag" />
-                    </button>
-                    <span>/</span>
-                    <button
-                        className={`lang-btn ${lang === 'FI' ? 'active-lang' : ''}`}
-                        onClick={() => setLang('FI')}
-                    >
-                        <img src="/fiFlag.png" alt="FI" className="icon-flag" />
-                    </button>
-                </div>
+
 
                 <div className="header-cart">
                     <Link to="/cart" className="cart-link">

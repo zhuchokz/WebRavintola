@@ -1,53 +1,50 @@
 :root {
-    --bg-main: #fff8f0;
-    --bg-header: #f9f3e7;
-    --bg-wrapper: #fff8f0;
-    --bg-card: #f9f3e7;
-    --bg-element: #fff8f0;
-    --bg-element-hover: #b83232;
-    --text-primary: #1a1a1a;
-    --text-secondary: #b83232;
-    --text-muted: #555555;
-    --text-on-accent: #fff8f0;
-    --border-color: #999999;
-    --border-subtle: rgba(0, 0, 0, 0.08);
-    --shadow-card: 0 4px 12px rgba(20, 19, 19, 0.218);
-    --shadow-btn: 0 2px 6px rgba(0, 0, 0, 0.12);
-    --shadow-btn-hover: 0 4px 10px rgba(0, 0, 0, 0.16);
-
-    --status-open-bg: rgba(34, 197, 94, 0.14);
-    --status-open-text: #15803d;
-    --status-open-border: rgba(34, 197, 94, 0.3);
-    --status-open-pulse: rgba(34, 197, 94, 0.5);
-
-    --status-closed-bg: rgba(184, 50, 50, 0.12);
-    --status-closed-text: #b83232;
-    --status-closed-border: rgba(184, 50, 50, 0.3);
+--bg-main: #f6f2ea;
+--bg-header: #fcfaf6;
+--bg-wrapper: #f6f2ea;
+--bg-card: #fcfaf6;
+--bg-element: #f3ede2;
+--bg-element-hover: #141812;
+--text-primary: #1f241d;
+--text-secondary: #242b21;
+--text-accent: #b07452;
+--text-muted: #686259;
+--text-on-accent: #fcfaf6;
+--border-color: rgba(31, 36, 29, 0.16);
+--border-subtle: rgba(31, 36, 29, 0.08);
+--shadow-card: 0 6px 24px rgba(31, 36, 29, 0.04);
+--shadow-btn: 0 8px 20px rgba(36, 43, 33, 0.18);
+--shadow-btn-hover: 0 12px 26px rgba(36, 43, 33, 0.26);
+--status-open-bg: #e4f2e7;
+--status-open-text: #21592e;
+--status-open-border: rgba(33, 89, 46, 0.22);
+--status-open-pulse: rgba(33, 89, 46, 0.35);
+--status-closed-bg: #f6e3e0;
+--status-closed-text: #9e2a22;
+--status-closed-border: rgba(158, 42, 34, 0.22);
 }
-
 html,
 body {
-    margin: 0;
-    padding: 0;
-    background-color: var(--bg-main);
-    min-height: 100vh;
-    font-family: sans-serif;
+margin: 0;
+padding: 0;
+background-color: var(--bg-main);
+color: var(--text-primary);
+min-height: 100vh;
+font-family: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+-webkit-font-smoothing: antialiased;
 }
-
 #root {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    box-sizing: border-box;
+display: flex;
+flex-direction: column;
+min-height: 100vh;
+box-sizing: border-box;
 }
-
 .main-content {
-    flex: 1 0 auto;
-    display: flex;
-    flex-direction: column;
+flex: 1 0 auto;
+display: flex;
+flex-direction: column;
 }
-
 .main-header,
 .main-footer {
-    flex-shrink: 0;
+flex-shrink: 0;
 }
