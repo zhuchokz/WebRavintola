@@ -12,7 +12,11 @@ import {
   authenticateToken,
   isMod,
 } from '../../middlewares/authentication.js';
-import {upload, createThumbnail} from '../../middlewares/upload.js';
+import {
+  blobUpload,
+  optimizeBlobImage,
+  uploadImageToBlob,
+} from '../../middlewares/upload.js';
 import {validationErrors} from '../../middlewares/error-handlers.js';
 
 const menuRouter = express.Router();
@@ -27,7 +31,7 @@ menuRouter
   .post(
     authenticateToken,
     isMod,
-    upload.single('image'),
+    blobUpload.single('image'),
     body('name')
       .trim()
       .notEmpty()
@@ -42,7 +46,8 @@ menuRouter
       .withMessage('Category must be nigiri, maki, rolls, sets, or drinks'),
     body('price').isFloat({min: 0}).withMessage('Price must be 0 or greater'),
     validationErrors,
-    createThumbnail,
+    optimizeBlobImage,
+    uploadImageToBlob,
     postMenuItem
   );
 
@@ -59,7 +64,7 @@ menuRouter
   .put(
     authenticateToken,
     isMod,
-    upload.single('image'),
+    blobUpload.single('image'),
     param('id')
       .isInt({min: 1})
       .withMessage('Menu item ID must be a positive integer'),
@@ -69,7 +74,8 @@ menuRouter
       .isIn(['nigiri', 'maki', 'rolls', 'sets', 'drinks']),
     body('price').optional().isFloat({min: 0}),
     validationErrors,
-    createThumbnail,
+    optimizeBlobImage,
+    uploadImageToBlob,
     putMenuItem
   )
   .delete(

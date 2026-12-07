@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import 'dotenv/config';
 import apiRouter from './src/api/index.js';
 import {
+  multerErrorHandler,
   notFoundHandler,
   errorHandler,
 } from './src/middlewares/error-handlers.js';
@@ -28,6 +29,7 @@ app.use('/api', apiRouter);
 
 // Centralized 404 and error handling
 app.use(notFoundHandler);
+app.use(multerErrorHandler);
 app.use(errorHandler);
 
 app.listen(PORT, () => {
