@@ -12,12 +12,14 @@ import DrinksPage from './pages/DrinksPage.jsx';
 import ModeratorPage from './pages/adminpages/ModeratorPage.jsx';
 import AdminPage from './pages/adminpages/AdminPage.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import {CartProvider} from './context/CartContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { SpecialDealsProvider } from './context/SpecialDealsContext.jsx';
 import Profile from './pages/ProfilePage.jsx';
 const App = () => (
   <LanguageProvider>
     <SpecialDealsProvider>
+      <CartProvider>
       <BrowserRouter>
         <AuthProvider>
           <Header />
@@ -64,6 +66,7 @@ const App = () => (
           <Footer />
         </AuthProvider>
       </BrowserRouter>
+    </CartProvider>
     </SpecialDealsProvider>
   </LanguageProvider>
 );

@@ -1,12 +1,14 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/useLanguage.js';
 import useAuth from '../context/useAuth.js';
+import useCart from '../context/useCart.js';
 import './Header.css';
 
 const Header = () => {
     const { lang, setLang, t } = useLanguage();
     const navigate = useNavigate();
     const {user, logout} = useAuth();
+    const { totalCount } = useCart();
 
     const handleLogout = () => {
         logout();
@@ -56,7 +58,9 @@ const Header = () => {
 
                 <div className="header-cart">
                     <Link to="/cart" className="cart-link">
-                        <span>{t.cart}</span>
+                        <span>{t.cart}
+                            {totalCount > 0 ? ` (${totalCount})` : ''}
+                        </span>
                         <img src="/cart.png" alt="Cart" className="icon" />
                     </Link>
                 </div>
