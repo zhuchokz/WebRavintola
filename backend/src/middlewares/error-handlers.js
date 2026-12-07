@@ -7,6 +7,19 @@ const notFoundHandler = (req, res, next) => {
   next(error);
 };
 
+// Multer Error handler: if the picture size is too big, failed or other error
+const multerErrorHandler = (err, req, res, next) => {
+  if (err.name !== 'MulterError') return next(err);
+
+  const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+  return res.status(status).json({
+    error: {
+      message: err.message || 'Image upload failed.',
+      status,
+    },
+  });
+};
+
 // Error handler: whatever status or ISE 500
 const errorHandler = (err, req, res, next) => {
   res.status(err.status || 500).json({
@@ -32,4 +45,4 @@ const validationErrors = (req, res, next) => {
   next();
 };
 
-export {notFoundHandler, errorHandler, validationErrors};
+export {multerErrorHandler, notFoundHandler, errorHandler, validationErrors};
