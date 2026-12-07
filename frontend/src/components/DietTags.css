@@ -1,68 +1,62 @@
-.diet-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2px 7px;
-    min-width: 22px;
-    height: 22px;
-    border-radius: 5px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    line-height: 1;
-    box-sizing: border-box;
-}
-
-.badge-l {
-    background-color: #dce8f8;
-    color: #1e4276;
-}
-
-.badge-g {
-    background-color: #fdf0c2;
-    color: #6b4e00;
-}
-
-.badge-veg {
-    background-color: #f9ded8;
-    color: #8a2417;
-}
-
-.badge-spicy {
-    background-color: #ffe4e4;
-    color: #9b1c1c;
-}
-
 .diet-legend {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 14px;
-    font-size: 0.88rem;
-    color: var(--text-secondary);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+flex-wrap: wrap;
+gap: 16px;
+padding: 8px 18px;
+background-color: #efe8dc;
+border-radius: 999px;
+border: 1px solid rgba(31, 36, 29, 0.06);
+margin-bottom: 10px;
 }
-
 .diet-legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+font-family: 'Noto Sans', sans-serif;
+font-size: 0.82rem;
+font-weight: 500;
+color: #5c5750;
 }
-
-.menu-top-bar {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 16px;
+.menu-diet-tags {
+display: flex;
+align-items: center;
+flex-wrap: wrap;
+gap: 6px;
 }
-
-@media (max-width: 768px) {
-    .menu-top-bar {
-        justify-content: center;
-    }
-
-    .diet-legend {
-        justify-content: center;
-    }
+.diet-badge {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+min-width: 24px;
+height: 22px;
+padding: 0 7px;
+border-radius: 6px;
+font-family: 'Noto Sans', sans-serif;
+font-size: 0.72rem;
+font-weight: 700;
+letter-spacing: 0.02em;
+line-height: 1;
+}
+.badge-l {
+background-color: #e4ebf2;
+color: #2c4d6e;
+border: 1px solid rgba(44, 77, 110, 0.15);
+}
+.badge-g {
+background-color: #f3ead4;
+color: #7c5819;
+border: 1px solid rgba(124, 88, 25, 0.15);
+}
+.badge-veg {
+background-color: #e3efe5;
+color: #245730;
+border: 1px solid rgba(36, 87, 48, 0.15);
+}
+.badge-spicy {
+background-color: #f7e4df;
+color: #9e3324;
+border: 1px solid rgba(158, 51, 36, 0.15);
+font-size: 0.75rem;
 }

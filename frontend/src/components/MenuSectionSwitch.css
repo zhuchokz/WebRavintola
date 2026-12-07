@@ -1,31 +1,34 @@
 .menu-section-switch {
-    display: inline-flex;
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 50px;
-    padding: 5px;
-    gap: 6px;
-    box-shadow: var(--shadow-card);
+display: inline-flex;
+align-items: center;
+gap: 6px;
+padding: 6px;
+background-color: #fcfaf6;
+border: 1px solid rgba(31, 36, 29, 0.09);
+border-radius: 999px;
+box-shadow: 0 4px 16px rgba(31, 36, 29, 0.04);
+margin-bottom: 18px;
 }
-
 .section-switch-btn {
-    text-decoration: none;
-    color: var(--text-secondary);
-    font-size: clamp(1rem, 1.15vw, 1.25rem);
-    font-weight: 700;
-    padding: 10px 28px;
-    border-radius: 50px;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    transition: background-color 0.2s ease, color 0.2s ease;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+padding: 10px 26px;
+border-radius: 999px;
+font-family: 'Noto Sans', sans-serif;
+font-size: 0.96rem;
+font-weight: 600;
+color: #5c5750;
+text-decoration: none;
+transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
-
 .section-switch-btn:hover {
-    background-color: var(--bg-element);
+color: #1f241d;
+background-color: #efe8dc;
 }
-
 .section-switch-btn.active {
-    background-color: var(--bg-element-hover);
-    color: var(--text-on-accent, #ffffff);
+background-color: #242b21;
+color: #fcfaf6;
+box-shadow: 0 6px 16px rgba(36, 43, 33, 0.2);
 }
