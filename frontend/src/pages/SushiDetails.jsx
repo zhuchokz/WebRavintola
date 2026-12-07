@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/useLanguage.js';
+import useCart from '../context/useCart.js';
 import { useSpecialDeals } from '../context/SpecialDealsContext.jsx';
 import { DietLegend, DietTags } from '../components/DietTags.jsx';
 import { apiUrl } from '../utils/api.js';
@@ -12,6 +13,7 @@ const SushiDetails = () => {
     const navigate = useNavigate();
     const { lang, t } = useLanguage();
     const { todayDeal } = useSpecialDeals();
+    const { addToCart } = useCart();
 
     const [item, setItem] = useState(location.state?.item || null);
     const [loading, setLoading] = useState(!location.state?.item);
@@ -65,6 +67,7 @@ const SushiDetails = () => {
         : Number(item.price);
 
     const handleAddToCart = () => {
+        addToCart(item, quantity, unitPrice);
         setAdded(true);
         setTimeout(() => setAdded(false), 1200);
     };
