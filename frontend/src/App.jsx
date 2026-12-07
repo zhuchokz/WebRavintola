@@ -12,61 +12,63 @@ import DrinksPage from './pages/DrinksPage.jsx';
 import ModeratorPage from './pages/adminpages/ModeratorPage.jsx';
 import AdminPage from './pages/adminpages/AdminPage.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
-import {CartProvider} from './context/CartContext.jsx';
+import { CartProvider } from './context/CartContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { SpecialDealsProvider } from './context/SpecialDealsContext.jsx';
 import Profile from './pages/ProfilePage.jsx';
+import OrderSuccess from './pages/OrderSuccess.jsx';
 const App = () => (
   <LanguageProvider>
     <SpecialDealsProvider>
       <CartProvider>
-      <BrowserRouter>
-        <AuthProvider>
-          <Header />
+        <BrowserRouter>
+          <AuthProvider>
+            <Header />
 
-          <main className="main-content">
-            <Routes>
-              <Route index element={<Home />} />
+            <main className="main-content">
+              <Routes>
+                <Route index element={<Home />} />
+                <Route path="/order-success" element={<OrderSuccess />} />
 
-              <Route path="/menu" element={<Menu />} />
-              <Route path="drinks" element={<DrinksPage />} />
-              <Route path="cart" element={<Cart />} />
-              <Route path="menu/:id" element={<SushiDetails />} />
-              <Route path="/login" element={<AuthPage mode="login" />} />
-              <Route path="/register" element={<AuthPage mode="register" />} />
-              <Route
-                path="/profile"
-                element={
-                  <ProtectedRoute allowedRoles={['customer', 'moderator', 'admin']}>
-                    <Profile />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/moderator"
-                element={
-                  <ProtectedRoute allowedRoles={['moderator', 'admin']}>
-                    <ModeratorPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin"
-                element={
-                  <ProtectedRoute allowedRoles={['admin']}>
-                    <AdminPage />
-                  </ProtectedRoute>
-                }
-              />
-              {/* <Route path="login" element={<Login />} />   */}
-              {/* <Route path="profile" element={<Profile />} /> */}
-            </Routes>
-          </main>
+                <Route path="/menu" element={<Menu />} />
+                <Route path="drinks" element={<DrinksPage />} />
+                <Route path="cart" element={<Cart />} />
+                <Route path="menu/:id" element={<SushiDetails />} />
+                <Route path="/login" element={<AuthPage mode="login" />} />
+                <Route path="/register" element={<AuthPage mode="register" />} />
+                <Route
+                  path="/profile"
+                  element={
+                    <ProtectedRoute allowedRoles={['customer', 'moderator', 'admin']}>
+                      <Profile />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/moderator"
+                  element={
+                    <ProtectedRoute allowedRoles={['moderator', 'admin']}>
+                      <ModeratorPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin"
+                  element={
+                    <ProtectedRoute allowedRoles={['admin']}>
+                      <AdminPage />
+                    </ProtectedRoute>
+                  }
+                />
+                {/* <Route path="login" element={<Login />} />   */}
+                {/* <Route path="profile" element={<Profile />} /> */}
+              </Routes>
+            </main>
 
-          <Footer />
-        </AuthProvider>
-      </BrowserRouter>
-    </CartProvider>
+            <Footer />
+          </AuthProvider>
+        </BrowserRouter>
+      </CartProvider>
     </SpecialDealsProvider>
   </LanguageProvider>
 );
