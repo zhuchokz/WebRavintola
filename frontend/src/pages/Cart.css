@@ -76,7 +76,7 @@
     align-items: center;
     justify-content: center;
     font-size: 0.85rem;
-    color: #8a8277;
+    color: #686259;
     overflow: hidden;
     flex-shrink: 0;
 }
@@ -110,7 +110,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.07em;
-    color: #8a8277;
+    color: #686259;
 }
 
 .quantity-controls {
@@ -226,7 +226,7 @@
 
 .tax-row {
     font-size: 0.85rem;
-    color: #8a8277;
+    color: #686259;
 }
 
 .summary-divider {

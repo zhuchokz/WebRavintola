@@ -21,11 +21,11 @@ const Footer = () => {
           </Link>
           <Link to="/instagram" className="footer-link">
             Instagram{" "}
-            <img src="/ig_icon.png" alt="instagram" className="icon" />
+            <img src="/ig_icon.webp" alt="instagram" className="icon" />
           </Link>
           <Link to="/facebook" className="footer-link">
             Facebook{" "}
-            <img src="/Facebook_icon.png" alt="facebook" className="icon" />
+            <img src="/Facebook_icon.webp" alt="facebook" className="icon" />
           </Link>
         </nav>
       </div>

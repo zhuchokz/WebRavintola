@@ -154,7 +154,7 @@ const DrinksPage = () => {
                           <span className="quick-add-check">✓</span>
                         ) : (
                           <img
-                            src="/cart.png"
+                            src="/cart.webp"
                             alt=""
                             className="quick-add-icon"
                           />

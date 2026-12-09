@@ -177,6 +177,7 @@ const ModeratorPage = () => {
 
                       <select
                         className={`status-select status-${order.status}`}
+                        aria-label={`${t.orderId} #${order.id} ${t.status}`}
                         value={order.status}
                         disabled={savingOrderId !== null}
                         onChange={(e) =>

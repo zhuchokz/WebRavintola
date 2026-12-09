@@ -132,7 +132,7 @@ const CartCheckoutForm = ({cartItems, user, t, clearCart, onOrderSuccess}) => {
       <div className="cart-details-box">
         <h2>{t.deliveryDetails}</h2>
 
-        {error && <p style={{color: '#e63946', margin: '0 0 8px'}}>{error}</p>}
+        {error && <p style={{color: '#9e2a22', margin: '0 0 8px'}}>{error}</p>}
 
         <div className="delivery-field">
           <label htmlFor="name">{t.fullName} *</label>

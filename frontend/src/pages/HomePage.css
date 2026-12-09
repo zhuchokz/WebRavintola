@@ -42,7 +42,7 @@ gap: 14px;
 font-size: 0.78rem;
 font-weight: 700;
 letter-spacing: 0.18em;
-color: #8a8277;
+color: #686259;
 text-transform: uppercase;
 margin-bottom: 24px;
 }
@@ -64,7 +64,7 @@ color: #1f241d;
 .hero-italic {
 font-style: italic;
 font-weight: 600;
-color: #b07452;
+color: #8f5636;
 }
 .hero-cta-row {
 display: flex;
@@ -103,11 +103,11 @@ font-weight: 700;
 color: #1f241d;
 }
 .rating-score::first-letter {
-color: #d9822b;
+color: #8f5636;
 }
 .rating-label {
 font-size: 0.85rem;
-color: #7c756c;
+color: #686259;
 }
 .hero-right {
 position: relative;
@@ -162,7 +162,7 @@ border-right: 1px solid rgba(31, 36, 29, 0.08);
 font-size: 0.78rem;
 font-weight: 700;
 letter-spacing: 0.16em;
-color: #b07452;
+color: #8f5636;
 text-transform: uppercase;
 }
 .strip-title {
@@ -203,7 +203,7 @@ background-color: #efe8dc;
 font-family: 'Shippori Mincho', Georgia, serif;
 font-size: 1.35rem;
 font-weight: 700;
-color: #b07452;
+color: #8f5636;
 line-height: 1.2;
 flex-shrink: 0;
 }
@@ -262,7 +262,7 @@ color: #1f241d;
 margin: 0 0 18px 0;
 font-size: 0.94rem;
 line-height: 1.5;
-color: #7c756c;
+color: #686259;
 }
 .status-badge {
 display: inline-flex;
@@ -312,7 +312,7 @@ color: #2e332b;
 .location-address {
 font-size: 0.84rem;
 font-weight: 600;
-color: #7c756c;
+color: #686259;
 background-color: #f3ede2;
 padding: 5px 13px;
 border-radius: 999px;
@@ -374,7 +374,7 @@ gap: 6px;
 transition: transform 0.2s ease, color 0.2s ease;
 }
 .special-action-link:hover {
-color: #b07452;
+color: #8f5636;
 transform: translateX(4px);
 }
 @media (max-width: 1100px) {

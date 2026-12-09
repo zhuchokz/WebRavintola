@@ -51,14 +51,14 @@ const Header = () => {
             className={`lang-btn ${lang === 'EN' ? 'active-lang' : ''}`}
             onClick={() => setLang('EN')}
           >
-            <img src="/enFlag.png" alt="EN" className="icon-flag" />
+            <img src="/enFlag.webp" alt="EN" className="icon-flag" />
           </button>
           <span>/</span>
           <button
             className={`lang-btn ${lang === 'FI' ? 'active-lang' : ''}`}
             onClick={() => setLang('FI')}
           >
-            <img src="/fiFlag.png" alt="FI" className="icon-flag" />
+            <img src="/fiFlag.webp" alt="FI" className="icon-flag" />
           </button>
         </div>
 
@@ -91,7 +91,7 @@ const Header = () => {
               {t.cart}
               {totalCount > 0 ? ` (${totalCount})` : ''}
             </span>
-            <img src="/cart.png" alt="Cart" className="icon" />
+            <img src="/cart.webp" alt="Cart" className="icon" />
           </Link>
 
           {!isOnCartPage && (
@@ -192,7 +192,7 @@ const Header = () => {
             <div className="logged-in">
               <Link to="/profile" className="profile-link">
                 <span>{t.profile}</span>
-                <img src="/profile.png" alt="Profile" className="icon" />
+                <img src="/profile.webp" alt="Profile" className="icon" />
               </Link>
               <button className="logout-btn" onClick={handleLogout}>
                 {t.logout}
