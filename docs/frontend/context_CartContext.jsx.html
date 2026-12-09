@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: context/CartContext.jsx</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: context/CartContext.jsx</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import { useEffect, useState } from "react";
+import CartContext from "./cart-context.js";
+
+/** `localStorage` key for persisted cart lines. */
+const STORAGE_KEY = "sushimania_cart";
+
+/**
+ * Read cart lines from `localStorage`, or an empty array if missing/invalid.
+ * @returns {object[]}
+ */
+const readSavedCart = () => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+};
+
+/**
+ * Provides cart state persisted in `localStorage`.
+ * @param {object} props
+ * @param {*} props.children
+ * @returns {*} React element
+ */
+export const CartProvider = ({ children }) => {
+  const [cartItems, setCartItems] = useState(readSavedCart);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cartItems));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [cartItems]);
+
+  /**
+   * Add a menu item (or increase quantity if already in the cart).
+   * @param {object} item Menu item fields (`id`, `name`, `price`, …)
+   * @param {number} [quantity=1]
+   * @param {number|null} [effectivePrice=null] Override unit price (e.g. deal price)
+   * @returns {void}
+   */
+  const addToCart = (item, quantity = 1, effectivePrice = null) => {
+    const unitPrice =
+      effectivePrice !== null ? Number(effectivePrice) : Number(item.price);
+
+    setCartItems((prev) => {
+      const existing = prev.find((entry) => entry.id === item.id);
+      if (existing) {
+        return prev.map((entry) =>
+          entry.id === item.id
+            ? {
+                ...entry,
+                quantity: entry.quantity + quantity,
+                price: unitPrice,
+              }
+            : entry,
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: item.id,
+          name: item.name,
+          name_fi: item.name_fi || null,
+          description: item.description || "",
+          description_fi: item.description_fi || "",
+          price: unitPrice,
+          image_url: item.image_url || null,
+          quantity,
+        },
+      ];
+    });
+  };
+
+  /**
+   * Change quantity by `delta` (minimum 1).
+   * @param {number|string} id Menu item id
+   * @param {number} delta Positive or negative step
+   * @returns {void}
+   */
+  const updateQuantity = (id, delta) => {
+    setCartItems((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, quantity: Math.max(1, item.quantity + delta) }
+          : item,
+      ),
+    );
+  };
+
+  /**
+   * Remove a line from the cart.
+   * @param {number|string} id Menu item id
+   * @returns {void}
+   */
+  const removeItem = (id) => {
+    setCartItems((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  /**
+   * Empty the cart.
+   * @returns {void}
+   */
+  const clearCart = () => {
+    setCartItems([]);
+  };
+
+  const totalCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  return (
+    &lt;CartContext.Provider
+      value={{
+        cartItems,
+        addToCart,
+        updateQuantity,
+        removeItem,
+        clearCart,
+        totalCount,
+      }}
+    >
+      {children}
+    &lt;/CartContext.Provider>
+  );
+};
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#API_BASE_URL">API_BASE_URL</a></li><li><a href="global.html#AuthContext">AuthContext</a></li><li><a href="global.html#AuthProvider">AuthProvider</a></li><li><a href="global.html#CartContext">CartContext</a></li><li><a href="global.html#CartProvider">CartProvider</a></li><li><a href="global.html#LanguageContext">LanguageContext</a></li><li><a href="global.html#LanguageProvider">LanguageProvider</a></li><li><a href="global.html#ProtectedRoute">ProtectedRoute</a></li><li><a href="global.html#STORAGE_KEY">STORAGE_KEY</a></li><li><a href="global.html#SpecialDealsContext">SpecialDealsContext</a></li><li><a href="global.html#SpecialDealsProvider">SpecialDealsProvider</a></li><li><a href="global.html#apiFetch">apiFetch</a></li><li><a href="global.html#apiUrl">apiUrl</a></li><li><a href="global.html#clearStoredAuth">clearStoredAuth</a></li><li><a href="global.html#getTokenExpiry">getTokenExpiry</a></li><li><a href="global.html#readSavedCart">readSavedCart</a></li><li><a href="global.html#readSession">readSession</a></li><li><a href="global.html#translations">translations</a></li><li><a href="global.html#useAuth">useAuth</a></li><li><a href="global.html#useCart">useCart</a></li><li><a href="global.html#useLanguage">useLanguage</a></li><li><a href="global.html#useSpecialDeals">useSpecialDeals</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 09 2026 22:13:35 GMT+0200 (Itä-Euroopan normaaliaika)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

@@ -1,7 +1,13 @@
 import jwt from 'jsonwebtoken';
 import 'dotenv/config';
 
-// Create an authentication token
+/**
+ * Require a valid Bearer JWT. Sets `res.locals.user` to the token payload (`id`, `role`).
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
+ * @returns {void}
+ */
 const authenticateToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
@@ -22,7 +28,14 @@ const authenticateToken = (req, res, next) => {
   }
 };
 
-// Optional authentication middleware
+/**
+ * Optionally attach `res.locals.user` when a valid JWT is present; otherwise leave null/undefined.
+ * Never fails the request for a missing or invalid token.
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
+ * @returns {void}
+ */
 const optionalAuth = (req, res, next) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
@@ -37,7 +50,13 @@ const optionalAuth = (req, res, next) => {
   next();
 };
 
-// Middleware, that checks for an admin role
+/**
+ * Require `res.locals.user.role === 'admin'`.
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
+ * @returns {void}
+ */
 const isAdmin = (req, res, next) => {
   if (!res.locals.user || res.locals.user.role !== 'admin') {
     const error = new Error('Admin privileges required');
@@ -47,7 +66,13 @@ const isAdmin = (req, res, next) => {
   next();
 };
 
-// Middleware, that checks for a moderator or admin role
+/**
+ * Require moderator or admin role on `res.locals.user`.
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
+ * @returns {void}
+ */
 const isMod = (req, res, next) => {
   const role = res.locals.user?.role;
   if (role !== 'moderator' && role !== 'admin') {
@@ -58,7 +83,13 @@ const isMod = (req, res, next) => {
   next();
 };
 
-// Middleware, that allows only account creators or admins change their info
+/**
+ * Allow access when the caller is admin or the `:id` param matches their user id.
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
+ * @returns {void}
+ */
 const authorizeSelfOrAdmin = (req, res, next) => {
   const user = res.locals.user;
   if (user.role === 'admin' || String(user.id) === req.params.id) {
@@ -70,7 +101,14 @@ const authorizeSelfOrAdmin = (req, res, next) => {
   next(error);
 };
 
-// Middleware, that authorizes for a user update (either self- or admin)
+/**
+ * Authorize a user update: admin can change any fields; self may only change
+ * `name`, `email`, `password`, and `phone`.
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
+ * @returns {void}
+ */
 const authorizeUserUpdate = (req, res, next) => {
   const user = res.locals.user;
   if (user.role === 'admin') return next();

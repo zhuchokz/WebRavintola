@@ -17,10 +17,52 @@ import {ALLOWED_CITIES} from '../../utils/delivery-service.js';
 
 const orderRouter = express.Router();
 
-// Must be defined before '/:id' so 'my' is not treated as an order ID
+/**
+ * @api {get} /api/orders/my List my orders
+ * @apiName GetMyOrders
+ * @apiGroup Orders
+ * @apiUse BearerAuth
+ * @apiSuccess {Object[]} orders Orders belonging to the authenticated user
+ * @apiUse UnauthorizedError
+ */
 orderRouter.get('/my', authenticateToken, getMyOrders);
 
-// Order router: default checkpoint with 'GET all orders', 'POST a new order' endpoints
+/**
+ * @api {get} /api/orders List all orders
+ * @apiName GetOrders
+ * @apiGroup Orders
+ * @apiUse BearerAuth
+ * @apiPermission moderator
+ * @apiSuccess {Object[]} orders All customer orders with line items
+ * @apiUse UnauthorizedError
+ * @apiUse ForbiddenError
+ */
+/**
+ * @api {post} /api/orders Place an order
+ * @apiName PostOrder
+ * @apiGroup Orders
+ * @apiDescription Guest or logged-in. Send `Authorization` optionally; when present,
+ * the order is linked to the user. Prices are taken from the database in a transaction.
+ * Delivery cities: Helsinki, Vantaa, Espoo, Kauniainen.
+ * @apiHeader {String} [Authorization] Optional Bearer JWT (`Bearer {token}`)
+ * @apiBody {String{2..100}} customer_name Customer name
+ * @apiBody {String{5..30}} phone Phone number
+ * @apiBody {String{5..255}} address Delivery address
+ * @apiBody {String="Helsinki","Vantaa","Espoo","Kauniainen"} city Delivery city
+ * @apiBody {String} [comment] Optional note for the kitchen
+ * @apiBody {Object[]} items At least one line item
+ * @apiBody {Number} items.menu_item_id Menu item id
+ * @apiBody {Number{1..}} items.quantity Quantity
+ * @apiSuccess (201) {String} message Confirmation
+ * @apiSuccess (201) {Object} order Created order with priced line items
+ * @apiSuccessExample {json} Success:
+ *     HTTP/1.1 201 Created
+ *     {
+ *       "message": "Order placed successfully",
+ *       "order": { "id": 10, "status": "new", "total": 24.5 }
+ *     }
+ * @apiUse ValidationError
+ */
 orderRouter
   .route('/')
   .get(authenticateToken, isMod, getOrders)
@@ -57,7 +99,19 @@ orderRouter
     postOrder
   );
 
-// Order router: 'by id' checkpoint with 'GET order by id' endpoint
+/**
+ * @api {get} /api/orders/:id Get order by id
+ * @apiName GetOrder
+ * @apiGroup Orders
+ * @apiUse BearerAuth
+ * @apiPermission moderator
+ * @apiParam {Number} id Positive order id
+ * @apiSuccess {Object} order Order with line items
+ * @apiUse ValidationError
+ * @apiUse UnauthorizedError
+ * @apiUse ForbiddenError
+ * @apiUse NotFoundError
+ */
 orderRouter
   .route('/:id')
   .get(
@@ -70,7 +124,27 @@ orderRouter
     getSingleOrder
   );
 
-// Order router: 'PATCH an order with a new status' with 'id/status' endpoint
+/**
+ * @api {patch} /api/orders/:id/status Update order status
+ * @apiName PatchOrderStatus
+ * @apiGroup Orders
+ * @apiUse BearerAuth
+ * @apiPermission moderator
+ * @apiParam {Number} id Positive order id
+ * @apiBody {String="new","preparing","ready","picked_up","cancelled"} status New status
+ * @apiSuccess {String} message Confirmation
+ * @apiSuccess {Object} order Updated order
+ * @apiSuccessExample {json} Success:
+ *     HTTP/1.1 200 OK
+ *     {
+ *       "message": "Order status updated",
+ *       "order": { "id": 10, "status": "preparing" }
+ *     }
+ * @apiUse ValidationError
+ * @apiUse UnauthorizedError
+ * @apiUse ForbiddenError
+ * @apiUse NotFoundError
+ */
 orderRouter.patch(
   '/:id/status',
   authenticateToken,

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: api/models/order-model.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: api/models/order-model.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import promisePool from '../../utils/db-connection.js';
+
+const HOLIDAY_DISCOUNTS = {
+  '02-14': 20, // Valentine's Day
+  '05-01': 20, // Vappu
+  '10-31': 25, // Halloween
+  '12-06': 20, // Finland Independence Day
+  '12-24': 25, // Christmas Eve
+  '12-25': 25, // Christmas Day
+  '12-31': 20, // New Year's Eve
+};
+
+/**
+ * Pick the highest applicable discount percent for a cart subtotal.
+ * Base 10% when subtotal >= 30 €; Wednesday 15%; holiday 20–25%.
+ * @param {number} subtotal
+ * @param {Date} [now=new Date()]
+ * @returns {number} Discount percent (0–25)
+ */
+const getAppliedDiscountPercent = (subtotal, now = new Date()) => {
+  const basePercent = subtotal >= 30 ? 10 : 0;
+
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  const holidayKey = `${month}-${day}`;
+
+  const holidayPercent = HOLIDAY_DISCOUNTS[holidayKey] || 0;
+  const wednesdayPercent = now.getDay() === 3 ? 15 : 0;
+  const dealPercent = holidayPercent || wednesdayPercent;
+
+  return Math.max(basePercent, dealPercent);
+};
+
+/**
+ * Fetch a single order with its `order_items` lines.
+ * @param {number} orderId
+ * @returns {Promise&lt;object|null>} Order plus `items` array, or null
+ */
+const getOrderById = async (orderId) => {
+  const [orders] = await promisePool.query(
+    `SELECT id, user_id, customer_name, phone, address, city, comment, status, total, created_at
+     FROM orders WHERE id = ?`,
+    [orderId]
+  );
+  if (orders.length === 0) return null;
+
+  const [items] = await promisePool.query(
+    `SELECT id, menu_item_id, name_snapshot, price, quantity
+     FROM order_items WHERE order_id = ?`,
+    [orderId]
+  );
+
+  return {...orders[0], items};
+};
+
+/**
+ * Fetch all orders newest-first, each with line items.
+ * @returns {Promise&lt;object[]>}
+ */
+const getAllOrders = async () => {
+  const [rows] = await promisePool.query(
+    `SELECT id, user_id, customer_name, phone, address, city, comment, status, total, created_at
+     FROM orders
+     ORDER BY created_at DESC, id DESC`
+  );
+
+  if (rows.length === 0) return rows;
+
+  const orderIds = rows.map((order) => order.id);
+  const [items] = await promisePool.query(
+    `SELECT id, order_id, menu_item_id, name_snapshot, price, quantity
+     FROM order_items
+     WHERE order_id IN (?)
+     ORDER BY order_id, id`,
+    [orderIds]
+  );
+  const itemsByOrder = new Map();
+  for (const item of items) {
+    const orderItems = itemsByOrder.get(item.order_id) || [];
+    orderItems.push(item);
+    itemsByOrder.set(item.order_id, orderItems);
+  }
+
+  for (const order of rows) {
+    order.items = itemsByOrder.get(order.id) || [];
+  }
+
+  return rows;
+};
+
+/**
+ * Fetch order history for a logged-in user.
+ * @param {number} userId
+ * @returns {Promise&lt;object[]>}
+ */
+const getOrdersByUserId = async (userId) => {
+  const [orders] = await promisePool.query(
+    `SELECT id, customer_name, phone, address, city, comment, status, total, created_at
+     FROM orders
+     WHERE user_id = ?
+     ORDER BY created_at DESC, id DESC`,
+    [userId]
+  );
+
+  for (const order of orders) {
+    const [items] = await promisePool.query(
+      'SELECT id, menu_item_id, name_snapshot, price, quantity FROM order_items WHERE order_id = ?',
+      [order.id]
+    );
+    order.items = items;
+  }
+
+  return orders;
+};
+
+/**
+ * Create an order in a MariaDB transaction:
+ * looks up real prices, applies discounts, adds guest delivery fee, inserts rows.
+ * @param {object} payload
+ * @param {number|null} [payload.user_id=null] Linked user when logged in
+ * @param {string} payload.customer_name
+ * @param {string} payload.phone
+ * @param {string} payload.address
+ * @param {string} payload.city
+ * @param {string|null} [payload.comment=null]
+ * @param {Array&lt;Object>} payload.items Each item has a quantity and either `menu_item_id` or `id`
+ * @returns {Promise&lt;object>} Created order with pricing breakdown fields
+ * @throws {Error} Rolls back on failure; may set `error.status` (e.g. 400 unavailable item)
+ */
+const createOrder = async ({
+  user_id = null,
+  customer_name,
+  phone,
+  address,
+  city,
+  comment = null,
+  items,
+}) => {
+  const connection = await promisePool.getConnection();
+  try {
+    await connection.beginTransaction();
+
+    let subtotal = 0;
+    const validatedLines = [];
+
+    for (const line of items) {
+      const menuItemId = Number(line.menu_item_id ?? line.id);
+      const quantity = Number(line.quantity);
+      const [rows] = await connection.query(
+        'SELECT id, name, price, is_available FROM menu_items WHERE id = ?',
+        [menuItemId]
+      );
+      const dbItem = rows[0];
+
+      if (!dbItem || dbItem.is_available !== 1) {
+        const err = new Error(
+          `Menu item #${menuItemId} is unavailable or does not exist`
+        );
+        err.status = 400;
+        throw err;
+      }
+
+      subtotal += Number(dbItem.price) * quantity;
+      validatedLines.push({
+        menu_item_id: dbItem.id,
+        name_snapshot: dbItem.name,
+        price: Number(dbItem.price),
+        quantity,
+      });
+    }
+
+    const discountPercent = getAppliedDiscountPercent(subtotal);
+    const discount =
+      discountPercent > 0
+        ? Number(((subtotal * discountPercent) / 100).toFixed(2))
+        : 0;
+
+    const deliveryFee = user_id ? 0 : 3.5;
+
+    const total = Number((subtotal - discount + deliveryFee).toFixed(2));
+
+    const [orderResult] = await connection.query(
+      `INSERT INTO orders (user_id, customer_name, phone, address, city, comment, status, total)
+       VALUES (?, ?, ?, ?, ?, ?, 'new', ?)`,
+      [user_id, customer_name, phone, address, city, comment || null, total]
+    );
+    const orderId = orderResult.insertId;
+
+    for (const line of validatedLines) {
+      await connection.query(
+        `INSERT INTO order_items (order_id, menu_item_id, name_snapshot, price, quantity)
+         VALUES (?, ?, ?, ?, ?)`,
+        [
+          orderId,
+          line.menu_item_id,
+          line.name_snapshot,
+          line.price,
+          line.quantity,
+        ]
+      );
+    }
+
+    await connection.commit();
+    const created = await getOrderById(orderId);
+    return {
+      ...created,
+      subtotal: Number(subtotal.toFixed(2)),
+      discount,
+      discount_percent: discountPercent,
+      delivery_fee: deliveryFee,
+    };
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+};
+
+/**
+ * Update order status (`new` → `preparing` → `ready` → `picked_up` / `cancelled`).
+ * @param {number} orderId
+ * @param {string} status
+ * @returns {Promise&lt;object|null>} Updated order, or null if missing
+ */
+const updateOrderStatus = async (orderId, status) => {
+  const [result] = await promisePool.query(
+    'UPDATE orders SET status = ? WHERE id = ?',
+    [status, orderId]
+  );
+  if (result.affectedRows === 0) return null;
+  return getOrderById(orderId);
+};
+
+export {
+  getOrderById,
+  getAllOrders,
+  getOrdersByUserId,
+  createOrder,
+  updateOrderStatus,
+};
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#ALLOWED_CITIES">ALLOWED_CITIES</a></li><li><a href="global.html#SUSHIMANIA_LOCATION">SUSHIMANIA_LOCATION</a></li><li><a href="global.html#addMenuItem">addMenuItem</a></li><li><a href="global.html#allowedRoles">allowedRoles</a></li><li><a href="global.html#authenticateToken">authenticateToken</a></li><li><a href="global.html#authorizeSelfOrAdmin">authorizeSelfOrAdmin</a></li><li><a href="global.html#authorizeUserUpdate">authorizeUserUpdate</a></li><li><a href="global.html#blobUpload">blobUpload</a></li><li><a href="global.html#calculateOsrmDeliveryEta">calculateOsrmDeliveryEta</a></li><li><a href="global.html#cleanupMenuImage">cleanupMenuImage</a></li><li><a href="global.html#closePool">closePool</a></li><li><a href="global.html#createOrder">createOrder</a></li><li><a href="global.html#createThumbnail">createThumbnail</a></li><li><a href="global.html#createUser">createUser</a></li><li><a href="global.html#deleteMenuImage">deleteMenuImage</a></li><li><a href="global.html#deleteMenuItem">deleteMenuItem</a></li><li><a href="global.html#deleteUser">deleteUser</a></li><li><a href="global.html#errorHandler">errorHandler</a></li><li><a href="global.html#findUserByEmail">findUserByEmail</a></li><li><a href="global.html#findUserById">findUserById</a></li><li><a href="global.html#geocodeAllowedAddress">geocodeAllowedAddress</a></li><li><a href="global.html#getAllMenuItems">getAllMenuItems</a></li><li><a href="global.html#getAllOrders">getAllOrders</a></li><li><a href="global.html#getAllUsers">getAllUsers</a></li><li><a href="global.html#getAppliedDiscountPercent">getAppliedDiscountPercent</a></li><li><a href="global.html#getBlobToken">getBlobToken</a></li><li><a href="global.html#getCategories">getCategories</a></li><li><a href="global.html#getMenu">getMenu</a></li><li><a href="global.html#getMenuCategories">getMenuCategories</a></li><li><a href="global.html#getMenuItemById">getMenuItemById</a></li><li><a href="global.html#getMyOrders">getMyOrders</a></li><li><a href="global.html#getOrderById">getOrderById</a></li><li><a href="global.html#getOrders">getOrders</a></li><li><a href="global.html#getOrdersByUserId">getOrdersByUserId</a></li><li><a href="global.html#getSingleMenuItem">getSingleMenuItem</a></li><li><a href="global.html#getSingleOrder">getSingleOrder</a></li><li><a href="global.html#getUserById">getUserById</a></li><li><a href="global.html#handleDeliveryEta">handleDeliveryEta</a></li><li><a href="global.html#haversineCarFallback">haversineCarFallback</a></li><li><a href="global.html#isAdmin">isAdmin</a></li><li><a href="global.html#isMod">isMod</a></li><li><a href="global.html#isVercelBlobUrl">isVercelBlobUrl</a></li><li><a href="global.html#listUsers">listUsers</a></li><li><a href="global.html#login">login</a></li><li><a href="global.html#multerErrorHandler">multerErrorHandler</a></li><li><a href="global.html#notFoundHandler">notFoundHandler</a></li><li><a href="global.html#optimizeBlobImage">optimizeBlobImage</a></li><li><a href="global.html#optionalAuth">optionalAuth</a></li><li><a href="global.html#parseUserId">parseUserId</a></li><li><a href="global.html#patchOrderStatus">patchOrderStatus</a></li><li><a href="global.html#pool">pool</a></li><li><a href="global.html#postMenuItem">postMenuItem</a></li><li><a href="global.html#postOrder">postOrder</a></li><li><a href="global.html#postUser">postUser</a></li><li><a href="global.html#promisePool">promisePool</a></li><li><a href="global.html#putMenuItem">putMenuItem</a></li><li><a href="global.html#putUser">putUser</a></li><li><a href="global.html#queryOsrmDriving">queryOsrmDriving</a></li><li><a href="global.html#register">register</a></li><li><a href="global.html#removeMenuItem">removeMenuItem</a></li><li><a href="global.html#router">router</a></li><li><a href="global.html#storage">storage</a></li><li><a href="global.html#updateMenuItem">updateMenuItem</a></li><li><a href="global.html#updateOrderStatus">updateOrderStatus</a></li><li><a href="global.html#updateUser">updateUser</a></li><li><a href="global.html#upload">upload</a></li><li><a href="global.html#uploadImageToBlob">uploadImageToBlob</a></li><li><a href="global.html#uploadMenuImage">uploadMenuImage</a></li><li><a href="global.html#validationErrors">validationErrors</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 09 2026 22:20:21 GMT+0200 (Itä-Euroopan normaaliaika)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

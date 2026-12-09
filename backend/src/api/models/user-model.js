@@ -1,6 +1,10 @@
 import promisePool from '../../utils/db-connection.js';
 
-// Find a user by their email
+/**
+ * Find a user by email (includes `password_hash` for login).
+ * @param {string} email Normalized email
+ * @returns {Promise<object|null>}
+ */
 const findUserByEmail = async (email) => {
   const [rows] = await promisePool.execute(
     'SELECT id, name, email, password_hash, phone, role, created_at FROM users WHERE email = ? LIMIT 1',
@@ -9,7 +13,11 @@ const findUserByEmail = async (email) => {
   return rows[0] || null;
 };
 
-// Find a user by their ID
+/**
+ * Find a user by id (no password hash).
+ * @param {number} id
+ * @returns {Promise<object|null>}
+ */
 const findUserById = async (id) => {
   const [rows] = await promisePool.execute(
     'SELECT id, name, email, phone, role, created_at FROM users WHERE id = ? LIMIT 1',
@@ -18,7 +26,10 @@ const findUserById = async (id) => {
   return rows[0] || null;
 };
 
-// List all users ordered by ID
+/**
+ * List all users ordered by id (no password hashes).
+ * @returns {Promise<object[]>}
+ */
 const listUsers = async () => {
   const [rows] = await promisePool.execute(
     'SELECT id, name, email, phone, role, created_at FROM users ORDER BY id'
@@ -26,7 +37,16 @@ const listUsers = async () => {
   return rows;
 };
 
-// Create a new user with any role (admin only)
+/**
+ * Insert a user and return the new primary key.
+ * @param {object} user
+ * @param {string} user.name
+ * @param {string} user.email
+ * @param {string} user.passwordHash bcrypt hash
+ * @param {string|null} [user.phone]
+ * @param {string} user.role `customer` | `moderator` | `admin`
+ * @returns {Promise<number>} Insert id
+ */
 const createUser = async ({name, email, passwordHash, phone, role}) => {
   const [result] = await promisePool.execute(
     `INSERT INTO users (name, email, password_hash, phone, role, created_at)
@@ -36,7 +56,17 @@ const createUser = async ({name, email, passwordHash, phone, role}) => {
   return result.insertId;
 };
 
-// Update an existing user with new information (roles are updated only by admin)
+/**
+ * Update an existing user. Pass `passwordHash` to change the password.
+ * @param {number} id
+ * @param {object} updates
+ * @param {string} [updates.name]
+ * @param {string} [updates.email]
+ * @param {string|null} [updates.phone]
+ * @param {string} [updates.role]
+ * @param {string} [updates.passwordHash]
+ * @returns {Promise<object|null>} Updated safe user row, or null if missing
+ */
 const updateUser = async (id, updates) => {
   const existing = await findUserById(id);
   if (!existing) return null;
@@ -58,7 +88,11 @@ const updateUser = async (id, updates) => {
   return findUserById(id);
 };
 
-// Delete a user (admin only)
+/**
+ * Delete a user by id.
+ * @param {number} id
+ * @returns {Promise<boolean>} True when a row was deleted
+ */
 const deleteUser = async (id) => {
   const [result] = await promisePool.execute('DELETE FROM users WHERE id = ?', [
     id,

@@ -10,6 +10,13 @@ const HOLIDAY_DISCOUNTS = {
   '12-31': 20, // New Year's Eve
 };
 
+/**
+ * Pick the highest applicable discount percent for a cart subtotal.
+ * Base 10% when subtotal >= 30 €; Wednesday 15%; holiday 20–25%.
+ * @param {number} subtotal
+ * @param {Date} [now=new Date()]
+ * @returns {number} Discount percent (0–25)
+ */
 const getAppliedDiscountPercent = (subtotal, now = new Date()) => {
   const basePercent = subtotal >= 30 ? 10 : 0;
 
@@ -25,7 +32,9 @@ const getAppliedDiscountPercent = (subtotal, now = new Date()) => {
 };
 
 /**
- * Fetch a single order along with all its ordered line items (order_items).
+ * Fetch a single order with its `order_items` lines.
+ * @param {number} orderId
+ * @returns {Promise<object|null>} Order plus `items` array, or null
  */
 const getOrderById = async (orderId) => {
   const [orders] = await promisePool.query(
@@ -45,7 +54,8 @@ const getOrderById = async (orderId) => {
 };
 
 /**
- * Fetch all orders newest-first for moderators and admins.
+ * Fetch all orders newest-first, each with line items.
+ * @returns {Promise<object[]>}
  */
 const getAllOrders = async () => {
   const [rows] = await promisePool.query(
@@ -79,7 +89,9 @@ const getAllOrders = async () => {
 };
 
 /**
- * Customer: Fetch order history for a logged-in user (used by Profile.jsx).
+ * Fetch order history for a logged-in user.
+ * @param {number} userId
+ * @returns {Promise<object[]>}
  */
 const getOrdersByUserId = async (userId) => {
   const [orders] = await promisePool.query(
@@ -102,11 +114,18 @@ const getOrdersByUserId = async (userId) => {
 };
 
 /**
- * Create a new order inside a MariaDB transaction:
- * 1. Looks up real dish prices from menu_items (prevents client-side price tampering).
- * 2. Applies the highest applicable discount: 10% (>= 30 €), 15% (Wednesday), or 20-25% (Holidays).
- * 3. Adds 3.50 € delivery fee for guests (free for logged-in users).
- * 4. Inserts into both `orders` and `order_items` atomically (rolls back if any item fails).
+ * Create an order in a MariaDB transaction:
+ * looks up real prices, applies discounts, adds guest delivery fee, inserts rows.
+ * @param {object} payload
+ * @param {number|null} [payload.user_id=null] Linked user when logged in
+ * @param {string} payload.customer_name
+ * @param {string} payload.phone
+ * @param {string} payload.address
+ * @param {string} payload.city
+ * @param {string|null} [payload.comment=null]
+ * @param {Array<Object>} payload.items Each item has a quantity and either `menu_item_id` or `id`
+ * @returns {Promise<object>} Created order with pricing breakdown fields
+ * @throws {Error} Rolls back on failure; may set `error.status` (e.g. 400 unavailable item)
  */
 const createOrder = async ({
   user_id = null,
@@ -125,7 +144,6 @@ const createOrder = async ({
     const validatedLines = [];
 
     for (const line of items) {
-      // Support both { id, quantity } and { menu_item_id, quantity } from Cart.jsx
       const menuItemId = Number(line.menu_item_id ?? line.id);
       const quantity = Number(line.quantity);
       const [rows] = await connection.query(
@@ -151,14 +169,12 @@ const createOrder = async ({
       });
     }
 
-    // Apply the best available discount (10% >= 30€, 15% on Wednesdays, 20-25% on holidays)
     const discountPercent = getAppliedDiscountPercent(subtotal);
     const discount =
       discountPercent > 0
         ? Number(((subtotal * discountPercent) / 100).toFixed(2))
         : 0;
 
-    // Free delivery for any logged-in account (user_id !== null), 3.50 € for guests
     const deliveryFee = user_id ? 0 : 3.5;
 
     const total = Number((subtotal - discount + deliveryFee).toFixed(2));
@@ -170,7 +186,6 @@ const createOrder = async ({
     );
     const orderId = orderResult.insertId;
 
-    // Save snapshot of each dish's name and price at order time
     for (const line of validatedLines) {
       await connection.query(
         `INSERT INTO order_items (order_id, menu_item_id, name_snapshot, price, quantity)
@@ -203,7 +218,10 @@ const createOrder = async ({
 };
 
 /**
- * Update order status ('new' -> 'preparing' -> 'ready' -> 'picked_up' / 'cancelled').
+ * Update order status (`new` → `preparing` → `ready` → `picked_up` / `cancelled`).
+ * @param {number} orderId
+ * @param {string} status
+ * @returns {Promise<object|null>} Updated order, or null if missing
  */
 const updateOrderStatus = async (orderId, status) => {
   const [result] = await promisePool.query(

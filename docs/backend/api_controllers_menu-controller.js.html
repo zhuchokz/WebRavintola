@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: api/controllers/menu-controller.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: api/controllers/menu-controller.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import {
+  getAllMenuItems,
+  getMenuItemById,
+  getMenuCategories,
+  addMenuItem,
+  updateMenuItem,
+  deleteMenuItem,
+} from '../models/menu-model.js';
+import {deleteMenuImage} from '../../utils/blob-storage.js';
+
+/**
+ * Best-effort delete of a menu image from Vercel Blob (errors are logged only).
+ * @param {string|null|undefined} url Blob URL
+ * @param {string} context Log message prefix
+ * @returns {Promise&lt;void>}
+ */
+const cleanupMenuImage = async (url, context) => {
+  try {
+    await deleteMenuImage(url);
+  } catch (error) {
+    console.error(context, error);
+  }
+};
+
+/**
+ * List menu items with optional category, diet, sort, and availability filters.
+ * Pass `?all=true` to include unavailable items (admin panel).
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
+ * @returns {Promise&lt;void>}
+ */
+const getMenu = async (req, res, next) => {
+  try {
+    const items = await getAllMenuItems({
+      category: req.query.category,
+      lactose_free: req.query.lactose_free,
+      gluten_free: req.query.gluten_free,
+      vegan: req.query.vegan,
+      spicy: req.query.spicy,
+      sort: req.query.sort,
+      availableOnly: req.query.all !== 'true',
+    });
+    res.json(items);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Return distinct menu categories from the database.
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
+ * @returns {Promise&lt;void>}
+ */
+const getCategories = async (req, res, next) => {
+  try {
+    const categories = await getMenuCategories();
+    res.json(categories);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Get a single menu item by id.
+ * @param {express.Request} req Params: `id`
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
+ * @returns {Promise&lt;void>}
+ */
+const getSingleMenuItem = async (req, res, next) => {
+  try {
+    const item = await getMenuItemById(Number(req.params.id));
+    if (!item) {
+      const error = new Error('Sushi item not found');
+      error.status = 404;
+      return next(error);
+    }
+    res.json(item);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Create a menu item (moderator/admin). Optional image URL from `req.blobImageUrl`.
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
+ * @returns {Promise&lt;void>}
+ */
+const postMenuItem = async (req, res, next) => {
+  let uploadedImageUrl;
+  let newItem;
+  try {
+    uploadedImageUrl = req.blobImageUrl;
+    newItem = await addMenuItem({
+      ...req.body,
+      price: Number(req.body.price),
+      image_url: uploadedImageUrl || req.body.image_url || null,
+    });
+  } catch (error) {
+    if (uploadedImageUrl) {
+      await cleanupMenuImage(
+        uploadedImageUrl,
+        'Failed to remove an unreferenced menu image from Vercel Blob.'
+      );
+    }
+    return next(error);
+  }
+  return res.status(201).json({message: 'Menu item added', item: newItem});
+};
+
+/**
+ * Update a menu item (moderator/admin). Replaces blob image when provided.
+ * @param {express.Request} req Params: `id`
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
+ * @returns {Promise&lt;void>}
+ */
+const putMenuItem = async (req, res, next) => {
+  const id = Number(req.params.id);
+  let existing;
+  let updated;
+  try {
+    existing = await getMenuItemById(id);
+    if (!existing) {
+      const error = new Error('Menu item not found');
+      error.status = 404;
+      throw error;
+    }
+
+    const updates = {...req.body};
+    if (updates.price !== undefined) updates.price = Number(updates.price);
+    if (req.blobImageUrl) updates.image_url = req.blobImageUrl;
+
+    updated = await updateMenuItem(id, updates);
+    if (!updated) {
+      const error = new Error('Menu item not found');
+      error.status = 404;
+      throw error;
+    }
+
+    if (req.blobImageUrl &amp;&amp; existing.image_url) {
+      await cleanupMenuImage(
+        existing.image_url,
+        'Failed to remove the replaced menu image from Vercel Blob.'
+      );
+    }
+  } catch (error) {
+    if (req.blobImageUrl) {
+      await cleanupMenuImage(
+        req.blobImageUrl,
+        'Failed to remove an unreferenced menu image from Vercel Blob.'
+      );
+    }
+    return next(error);
+  }
+  return res.json({message: 'Menu item updated', item: updated});
+};
+
+/**
+ * Delete a menu item and its blob image when present.
+ * @param {express.Request} req Params: `id`
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
+ * @returns {Promise&lt;void>}
+ */
+const removeMenuItem = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const existing = await getMenuItemById(id);
+    if (!existing) {
+      const error = new Error('Menu item not found');
+      error.status = 404;
+      return next(error);
+    }
+
+    const deleted = await deleteMenuItem(id);
+    if (!deleted) {
+      const error = new Error('Menu item not found');
+      error.status = 404;
+      return next(error);
+    }
+
+    await cleanupMenuImage(
+      existing.image_url,
+      'Failed to remove the deleted menu image from Vercel Blob.'
+    );
+    res.json({message: 'Menu item deleted'});
+  } catch (error) {
+    next(error);
+  }
+};
+
+export {
+  getMenu,
+  getCategories,
+  getSingleMenuItem,
+  postMenuItem,
+  putMenuItem,
+  removeMenuItem,
+};
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#ALLOWED_CITIES">ALLOWED_CITIES</a></li><li><a href="global.html#SUSHIMANIA_LOCATION">SUSHIMANIA_LOCATION</a></li><li><a href="global.html#addMenuItem">addMenuItem</a></li><li><a href="global.html#allowedRoles">allowedRoles</a></li><li><a href="global.html#authenticateToken">authenticateToken</a></li><li><a href="global.html#authorizeSelfOrAdmin">authorizeSelfOrAdmin</a></li><li><a href="global.html#authorizeUserUpdate">authorizeUserUpdate</a></li><li><a href="global.html#blobUpload">blobUpload</a></li><li><a href="global.html#calculateOsrmDeliveryEta">calculateOsrmDeliveryEta</a></li><li><a href="global.html#cleanupMenuImage">cleanupMenuImage</a></li><li><a href="global.html#closePool">closePool</a></li><li><a href="global.html#createOrder">createOrder</a></li><li><a href="global.html#createThumbnail">createThumbnail</a></li><li><a href="global.html#createUser">createUser</a></li><li><a href="global.html#deleteMenuImage">deleteMenuImage</a></li><li><a href="global.html#deleteMenuItem">deleteMenuItem</a></li><li><a href="global.html#deleteUser">deleteUser</a></li><li><a href="global.html#errorHandler">errorHandler</a></li><li><a href="global.html#findUserByEmail">findUserByEmail</a></li><li><a href="global.html#findUserById">findUserById</a></li><li><a href="global.html#geocodeAllowedAddress">geocodeAllowedAddress</a></li><li><a href="global.html#getAllMenuItems">getAllMenuItems</a></li><li><a href="global.html#getAllOrders">getAllOrders</a></li><li><a href="global.html#getAllUsers">getAllUsers</a></li><li><a href="global.html#getAppliedDiscountPercent">getAppliedDiscountPercent</a></li><li><a href="global.html#getBlobToken">getBlobToken</a></li><li><a href="global.html#getCategories">getCategories</a></li><li><a href="global.html#getMenu">getMenu</a></li><li><a href="global.html#getMenuCategories">getMenuCategories</a></li><li><a href="global.html#getMenuItemById">getMenuItemById</a></li><li><a href="global.html#getMyOrders">getMyOrders</a></li><li><a href="global.html#getOrderById">getOrderById</a></li><li><a href="global.html#getOrders">getOrders</a></li><li><a href="global.html#getOrdersByUserId">getOrdersByUserId</a></li><li><a href="global.html#getSingleMenuItem">getSingleMenuItem</a></li><li><a href="global.html#getSingleOrder">getSingleOrder</a></li><li><a href="global.html#getUserById">getUserById</a></li><li><a href="global.html#handleDeliveryEta">handleDeliveryEta</a></li><li><a href="global.html#haversineCarFallback">haversineCarFallback</a></li><li><a href="global.html#isAdmin">isAdmin</a></li><li><a href="global.html#isMod">isMod</a></li><li><a href="global.html#isVercelBlobUrl">isVercelBlobUrl</a></li><li><a href="global.html#listUsers">listUsers</a></li><li><a href="global.html#login">login</a></li><li><a href="global.html#multerErrorHandler">multerErrorHandler</a></li><li><a href="global.html#notFoundHandler">notFoundHandler</a></li><li><a href="global.html#optimizeBlobImage">optimizeBlobImage</a></li><li><a href="global.html#optionalAuth">optionalAuth</a></li><li><a href="global.html#parseUserId">parseUserId</a></li><li><a href="global.html#patchOrderStatus">patchOrderStatus</a></li><li><a href="global.html#pool">pool</a></li><li><a href="global.html#postMenuItem">postMenuItem</a></li><li><a href="global.html#postOrder">postOrder</a></li><li><a href="global.html#postUser">postUser</a></li><li><a href="global.html#promisePool">promisePool</a></li><li><a href="global.html#putMenuItem">putMenuItem</a></li><li><a href="global.html#putUser">putUser</a></li><li><a href="global.html#queryOsrmDriving">queryOsrmDriving</a></li><li><a href="global.html#register">register</a></li><li><a href="global.html#removeMenuItem">removeMenuItem</a></li><li><a href="global.html#router">router</a></li><li><a href="global.html#storage">storage</a></li><li><a href="global.html#updateMenuItem">updateMenuItem</a></li><li><a href="global.html#updateOrderStatus">updateOrderStatus</a></li><li><a href="global.html#updateUser">updateUser</a></li><li><a href="global.html#upload">upload</a></li><li><a href="global.html#uploadImageToBlob">uploadImageToBlob</a></li><li><a href="global.html#uploadMenuImage">uploadMenuImage</a></li><li><a href="global.html#validationErrors">validationErrors</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 09 2026 22:20:21 GMT+0200 (Itä-Euroopan normaaliaika)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>
