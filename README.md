@@ -1,4 +1,4 @@
-# SushiMania - Sushi Restaurant Ordering and Pickup System
+# SushiMania - Sushi Restaurant
 
 [Open SushiMania page](https://sushimania-seven.vercel.app/)
 
@@ -10,8 +10,6 @@ SushiMania is a web application for browsing a sushi restaurant's menu and placi
 
 - **Frontend:** [SushiMania](https://sushimania-seven.vercel.app/)
 - **Backend API:** [SushiMania API](https://sushimania-d5eye3bcg4ewaca2.denmarkeast-01.azurewebsites.net/)
-- Wireframes: [Figma UI design](https://www.figma.com/board/KZQkhzzn2JAwfF2RzaIfOl/Untitled?node-id=0-1&t=j8AzXZwVuCpgPO0m-1)
-- Task board: [Trello](https://trello.com/b/NwpUyzNG/ravintola)
 
 ## 1. Idea and target group
 
@@ -21,8 +19,8 @@ The application brings a restaurant's menu, ordering, and staff tools into one p
 | ---------------------------- | --------------------------------------------------------------------------------------------------------- |
 | People choosing a meal       | Browse dishes and drinks, compare prices, and check dietary information and allergens                     |
 | Order customers              | Build an order and see its price before submitting it. Pay and wait for your delivery with built-in timer |
-| Restaurant staff (Moderator) | Review incoming orders and keep their statuses up to date                                                 |
-| Restaurant administrators    | Manage menu items, prices, availability, and images                                                       |
+| Restaurant staff (Moderator) | Review incoming orders and keep their statuses up to date. Manage menu.                                   |
+| Restaurant administrators    | Manage menu items, prices, availability, and images. Manage users, their roles.                           |
 
 ## 2. What the project does
 
@@ -58,13 +56,13 @@ The application brings a restaurant's menu, ordering, and staff tools into one p
 
 ## 3. Technology stack and deployment
 
-| Part           | Technology and hosting                                                 |
-| -------------- | ---------------------------------------------------------------------- |
-| Frontend       | React, React Router, and Vite; deployed on Vercel                      |
-| Backend        | Node.js and Express REST API; deployed as an Azure App Service Web App |
-| Database       | TiDB Cloud, hosted on AWS, accessed with the MySQL protocol            |
-| Image storage  | Vercel Blob                                                            |
-| Authentication | JSON Web Tokens (JWT) and bcrypt password hashing                      |
+| Part           | Technology and hosting                                              |
+| -------------- | ------------------------------------------------------------------- |
+| Frontend       | React, Vite; JavaScript; Deployed on Vercel                         |
+| Backend        | Node.js and Express REST API; JavaScript; Deployed on Azure Web App |
+| Database       | MySQL; TiDB Cloud, hosted on AWS                                    |
+| Image storage  | Vercel Blob                                                         |
+| Authentication | JSON Web Tokens (JWT) and bcrypt password hashing                   |
 
 The browser loads the frontend from Vercel. The frontend calls the Express API on Azure, which reads and writes application data in TiDB Cloud. Image uploads from the backend are stored in Vercel Blob.
 
@@ -192,6 +190,18 @@ Set the frontend API URL in `frontend/.env`:
 VITE_API_BASE_URL=http://localhost:5000
 ```
 
+For local development, `frontend/vite.config.js` currently proxies requests to the deployed services. If you want all requests to use your local backend, change the proxy targets to:
+
+```js
+server: {
+  proxy: {
+    '/api': 'http://localhost:5000',
+    '/img': 'http://localhost:5000',
+    '/uploads': 'http://localhost:5000',
+  },
+},
+```
+
 ### Initialize the database with test data
 
 Run [`database/initialize.sql`](./database/initialize.sql) against your development/test MySQL-compatible database using a SQL client such as MySQL Workbench or MariaDB. The script creates the `sushimania_db` database, its tables, 32 menu items, two demo accounts, and a sample order. Make sure `DB_NAME=sushimania_db` in `backend/.env` so the backend connects to the database created by the script.
@@ -228,7 +238,14 @@ npm run dev
 
 Open the local frontend URL printed by Vite (normally `http://localhost:5173`).
 
-## 7. Team and project links
+## 7. Other links related to the project
+
+- Wireframes: [Figma UI design](https://www.figma.com/board/KZQkhzzn2JAwfF2RzaIfOl/Untitled?node-id=0-1&t=j8AzXZwVuCpgPO0m-1)
+- Task board: [Trello](https://trello.com/b/NwpUyzNG/ravintola)
+- Frontend documentation: [JSDoc Frontend](https://users.metropolia.fi/~illiav/Sushimania/docs/frontend/)
+- Backend documentation: [JSDoc Backend](https://users.metropolia.fi/~illiav/Sushimania/docs/backend/)
+
+## 8. Team and project links
 
 | Member    | Main responsibility                                                          |
 | --------- | ---------------------------------------------------------------------------- |
