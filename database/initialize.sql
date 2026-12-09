@@ -170,8 +170,8 @@ VALUES
   ('Ylläpito', 'admin@sushimania.fi', '$2b$10$2BsopBY1M23dNKCo7aDP.Ok1spIfvzEucZNPk8E6eMRyvRmkuQsEi', 'admin'),
   ('Testi Asiakas', 'asiakas@example.fi', '$2b$10$aD8Z/vZM9JRTYGJPd9kEkuL80gzX4Be/ywgxwHe7thvUPQPE1.HPy', 'customer');
 
-INSERT INTO orders (customer_name, phone, address, comment, status, total)
-VALUES ('Matti Meikäläinen', '+358 40 123 4567', 'Mannerheimintie 1, 00100 Helsinki', 'Ovipuhelin rikki', 'new', 16.00);
+INSERT INTO orders (customer_name, phone, address, city, comment, status, total)
+VALUES ('Matti Meikäläinen', '+358 40 123 4567', 'Mannerheimintie 1, 00100', 'Helsinki', 'Ovipuhelin rikki', 'new', 16.00);
 
 SET @seed_order_id = LAST_INSERT_ID();
 
