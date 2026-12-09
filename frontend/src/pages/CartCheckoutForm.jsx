@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { apiFetch } from "../utils/api.js";
+import { useSpecialDeals } from '../context/useSpecialDeals.js';
 
 const CartCheckoutForm = ({
   cartItems,
@@ -8,6 +9,8 @@ const CartCheckoutForm = ({
   clearCart,
   onOrderSuccess,
 }) => {
+  const { getCartDiscount } = useSpecialDeals();
+
   const [customerInfo, setCustomerInfo] = useState({
     name: user?.name || "",
     phone: user?.phone || "",
@@ -17,27 +20,20 @@ const CartCheckoutForm = ({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (!user) return;
-    setCustomerInfo((prev) => ({
-      ...prev,
-      name: prev.name || user.name || "",
-      phone: prev.phone || user.phone || "",
-      address: prev.address || user.address || "",
-    }));
-  }, [user]);
-
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setCustomerInfo((prev) => ({ ...prev, [name]: value }));
   };
 
+  const deliveryFee = user ? 0 : 3.5;
+
   const subtotal = cartItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
   );
-  const discount = subtotal >= 30 ? subtotal * 0.1 : 0;
-  const totalSum = subtotal - discount;
+
+  const { amount: discount, label: discountLabel } = getCartDiscount(cartItems);
+  const totalSum = Math.max(0, subtotal - discount + deliveryFee);
   const vatAmount = totalSum - totalSum / 1.14;
 
   const handlePay = async (e) => {
@@ -100,13 +96,18 @@ const CartCheckoutForm = ({
         </div>
 
         <div className="summary-row discount-row">
-          <span>{t.discount}</span>
+          <span>
+            {t.discount}
+            {discountLabel ? ` (${discountLabel})` : ""}
+          </span>
           <span>-{discount.toFixed(2)} €</span>
         </div>
 
         <div className="summary-row">
           <span>{t.delivery}</span>
-          <span>{t.free}</span>
+          <span>
+            {deliveryFee === 0 ? t.free : `${deliveryFee.toFixed(2)} €`}
+          </span>
         </div>
 
         <div className="summary-row tax-row">
@@ -154,6 +155,7 @@ const CartCheckoutForm = ({
             required
           />
         </div>
+
 
         <div className="delivery-field">
           <label htmlFor="address">{t.deliveryAddress} *</label>

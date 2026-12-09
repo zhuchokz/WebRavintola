@@ -1,21 +1,23 @@
-import {useState, useEffect} from 'react';
-import {Link} from 'react-router-dom';
-import {useLanguage} from '../context/useLanguage.js';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { useLanguage } from '../context/useLanguage.js';
+import useCart from '../context/useCart.js';
 import MenuSectionSwitch from '../components/MenuSectionSwitch.jsx';
-import {DietLegend, DietTags} from '../components/DietTags.jsx';
-import {apiUrl} from '../utils/api.js';
+import { DietLegend, DietTags } from '../components/DietTags.jsx';
+import { apiUrl } from '../utils/api.js';
 import './Menu.css';
 
 const DrinksPage = () => {
-  const {lang, t} = useLanguage();
+  const { lang, t } = useLanguage();
+  const { addToCart } = useCart();
 
-  // Live drinks fetched from MariaDB, plus loading/error UI states
   const [drinks, setDrinks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [quantities, setQuantities] = useState({});
+  const [addedId, setAddedId] = useState(null);
 
   useEffect(() => {
-    // Controller cancels the fetch if the user navigates away before it finishes
     const controller = new AbortController();
 
     async function loadDrinks() {
@@ -27,7 +29,6 @@ const DrinksPage = () => {
 
         const data = await res.json();
 
-        // Keep only available items in the 'drinks' category
         const drinkItems = data.filter(
           (item) => item.category === 'drinks' && item.is_available !== 0
         );
@@ -44,10 +45,33 @@ const DrinksPage = () => {
     }
 
     loadDrinks();
-
-    // Cleanup function runs when DrinksPage unmounts
     return () => controller.abort();
   }, []);
+
+  const getQty = (id) => quantities[id] || 1;
+
+  const handleQtyChange = (e, id, delta) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setQuantities((prev) => ({
+      ...prev,
+      [id]: Math.max(1, (prev[id] || 1) + delta),
+    }));
+  };
+
+  const handleQuickAdd = (e, item) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const qty = getQty(item.id);
+    addToCart(item, qty, Number(item.price));
+
+    setQuantities((prev) => ({ ...prev, [item.id]: 1 }));
+
+    setAddedId(item.id);
+    setTimeout(() => {
+      setAddedId((prev) => (prev === item.id ? null : prev));
+    }, 1000);
+  };
 
   return (
     <div className="menu-container">
@@ -65,13 +89,14 @@ const DrinksPage = () => {
             {drinks.map((item) => {
               const title =
                 lang === 'FI' && item.name_fi ? item.name_fi : item.name;
+              const isAdded = addedId === item.id;
+              const qty = getQty(item.id);
 
               return (
                 <Link
                   key={item.id}
                   to={`/menu/${item.id}`}
-                  // Pass the full database object (including image_url) to SushiDetails
-                  state={{item}}
+                  state={{ item }}
                   className="menu-card"
                 >
                   <div className="menu-image-placeholder">
@@ -84,12 +109,59 @@ const DrinksPage = () => {
 
                   <span className="menu-item-link">{title}</span>
 
-                  {/* Number() ensures .toFixed(2) works even if DB returns price as a string */}
-                  <span className="menu-item-price">
-                    {Number(item.price).toFixed(2)} €
-                  </span>
+                  <div className="menu-card-tags">
+                    <DietTags item={item} />
+                  </div>
 
-                  <DietTags item={item} />
+                  <div className="menu-card-footer">
+                    <span className="menu-item-price">
+                      {Number(item.price).toFixed(2)} €
+                    </span>
+
+                    <div
+                      className="menu-card-actions"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
+                    >
+                      <div className="menu-qty-picker">
+                        <button
+                          type="button"
+                          onClick={(e) => handleQtyChange(e, item.id, -1)}
+                          aria-label="Decrease quantity"
+                        >
+                          −
+                        </button>
+                        <span>{qty}</span>
+                        <button
+                          type="button"
+                          onClick={(e) => handleQtyChange(e, item.id, 1)}
+                          aria-label="Increase quantity"
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        className={`menu-quick-add-btn ${isAdded ? 'added' : ''}`}
+                        onClick={(e) => handleQuickAdd(e, item)}
+                        title={t.addToCart || 'Add to Cart'}
+                        aria-label={t.addToCart || 'Add to Cart'}
+                      >
+                        {isAdded ? (
+                          <span className="quick-add-check">✓</span>
+                        ) : (
+                          <img
+                            src="/cart.png"
+                            alt=""
+                            className="quick-add-icon"
+                          />
+                        )}
+                      </button>
+                    </div>
+                  </div>
                 </Link>
               );
             })}

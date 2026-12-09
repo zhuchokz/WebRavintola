@@ -2,7 +2,6 @@ import {useEffect, useState} from 'react';
 import {useLanguage} from '../../context/useLanguage.js';
 import MenuManager from './MenuManager.jsx';
 import './DashboardPages.css';
-import SpecialDealsManager from './SpecialDealsManager.jsx';
 import {apiFetch} from '../../utils/api.js';
 
 const AdminPage = () => {
@@ -99,18 +98,10 @@ const AdminPage = () => {
           >
             {t.tabUsersManage}
           </button>
-          <button
-            className={`dash-tab-btn ${activeTab === 'deals' ? 'active' : ''}`}
-            onClick={() => setActiveTab('deals')}
-          >
-            {t.tabSpecialDeals}
-          </button>
         </div>
 
         {activeTab === 'menu' ? (
           <MenuManager />
-        ) : activeTab === 'deals' ? (
-          <SpecialDealsManager />
         ) : (
           <div className="admin-list users-list">
             {usersError && <p role="alert">{usersError}</p>}

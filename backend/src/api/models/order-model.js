@@ -1,5 +1,29 @@
 import promisePool from '../../utils/db-connection.js';
 
+const HOLIDAY_DISCOUNTS = {
+  '02-14': 20, // Valentine's Day
+  '05-01': 20, // Vappu
+  '10-31': 25, // Halloween
+  '12-06': 20, // Finland Independence Day
+  '12-24': 25, // Christmas Eve
+  '12-25': 25, // Christmas Day
+  '12-31': 20, // New Year's Eve
+};
+
+const getAppliedDiscountPercent = (subtotal, now = new Date()) => {
+  const basePercent = subtotal >= 30 ? 10 : 0;
+
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  const holidayKey = `${month}-${day}`;
+
+  const holidayPercent = HOLIDAY_DISCOUNTS[holidayKey] || 0;
+  const wednesdayPercent = now.getDay() === 3 ? 15 : 0;
+  const dealPercent = holidayPercent || wednesdayPercent;
+
+  return Math.max(basePercent, dealPercent);
+};
+
 /**
  * Fetch a single order along with all its ordered line items (order_items).
  */
@@ -80,8 +104,9 @@ const getOrdersByUserId = async (userId) => {
 /**
  * Create a new order inside a MariaDB transaction:
  * 1. Looks up real dish prices from menu_items (prevents client-side price tampering).
- * 2. Applies Cart.jsx's 10% discount automatically when subtotal >= 30 €.
- * 3. Inserts into both `orders` and `order_items` atomically (rolls back if any item fails).
+ * 2. Applies the highest applicable discount: 10% (>= 30 €), 15% (Wednesday), or 20-25% (Holidays).
+ * 3. Adds 3.50 € delivery fee for guests (free for logged-in users).
+ * 4. Inserts into both `orders` and `order_items` atomically (rolls back if any item fails).
  */
 const createOrder = async ({
   user_id = null,
@@ -125,9 +150,17 @@ const createOrder = async ({
       });
     }
 
-    // Match Cart.jsx discount logic: 10% off orders of 30 € or more
-    const discount = subtotal >= 30 ? Number((subtotal * 0.1).toFixed(2)) : 0;
-    const total = Number((subtotal - discount).toFixed(2));
+    // Apply the best available discount (10% >= 30€, 15% on Wednesdays, 20-25% on holidays)
+    const discountPercent = getAppliedDiscountPercent(subtotal);
+    const discount =
+      discountPercent > 0
+        ? Number(((subtotal * discountPercent) / 100).toFixed(2))
+        : 0;
+
+    // Free delivery for any logged-in account (user_id !== null), 3.50 € for guests
+    const deliveryFee = user_id ? 0 : 3.5;
+
+    const total = Number((subtotal - discount + deliveryFee).toFixed(2));
 
     const [orderResult] = await connection.query(
       `INSERT INTO orders (user_id, customer_name, phone, address, comment, status, total)
@@ -157,6 +190,8 @@ const createOrder = async ({
       ...created,
       subtotal: Number(subtotal.toFixed(2)),
       discount,
+      discount_percent: discountPercent,
+      delivery_fee: deliveryFee,
     };
   } catch (error) {
     await connection.rollback();

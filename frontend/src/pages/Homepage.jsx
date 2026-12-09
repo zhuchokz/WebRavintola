@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import { useLanguage } from '../context/useLanguage.js';
 import './HomePage.css';
 import sushibg from '../assets/sushibg.jpg';
-import { useSpecialDeals } from '../context/SpecialDealsContext.jsx';
+import { useSpecialDeals } from '../context/useSpecialDeals.js';
 
 const HomePage = () => {
     const { t } = useLanguage();
@@ -151,14 +151,22 @@ const HomePage = () => {
                         <div className="card-header-with-badge">
                             <h2>{t.lunchSpecial}</h2>
                             <span className="status-badge deal-badge">
-                                {t.days?.[todayKey] || todayKey} • -{todayDeal.discountPercent}%
+                                {todayDeal.discountPercent > 0
+                                    ? `${t.days?.[todayKey] || todayKey} • -${todayDeal.discountPercent}%`
+                                    : '30€+ • -10%'}
                             </span>
+
                         </div>
 
                         <div className="special-highlight-box">
                             <h3 className="special-title">{todayDeal.title}</h3>
                             <p className="special-desc">{todayDeal.description}</p>
                         </div>
+
+                        <p className="special-base-note">
+                            {t.baseDiscountNote ||
+                                'Note: Special offers and discounts cannot be combined.'}
+                        </p>
 
                         <Link to="/menu" className="special-action-link">
                             {t.claimDeal || t.startOrder} →

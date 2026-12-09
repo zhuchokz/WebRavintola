@@ -155,6 +155,8 @@ const translations = {
     pillar2Desc: "Original recipes crafted for unforgettable taste.",
     pillar3Title: "Matcha & Tea Bar",
     pillar3Desc: "Ceremonial matcha, green tea & craft kombucha.",
+    baseDiscountNote: 'Also: -10% on orders over 30 € every day (cannot be combined with other offers).',
+
   },
   FI: {
     menu: "Ruokalista",
@@ -309,6 +311,7 @@ const translations = {
     pillar2Desc: "Ainutlaatuiset reseptit ja unohtumaton maku.",
     pillar3Title: "Matcha & Teebaari",
     pillar3Desc: "Japanilainen matcha, vihreä tee ja kombucha.",
+    baseDiscountNote: 'Lisäksi: -10% yli 30 € tilauksista joka päivä (ei voi yhdistää muihin tarjouksiin).'
   },
 };
 
