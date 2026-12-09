@@ -2,12 +2,16 @@
 
 [Open SushiMania page](https://sushimania-seven.vercel.app/)
 
+<img src="./img/homepage.png" alt="SushiMania homepage" width="800">
+
 SushiMania is a web application for browsing a sushi restaurant's menu and placing pickup orders. Customers can explore dishes, check prices and dietary information, and order with or without an account. Restaurant staff can manage the menu and update order statuses.
 
 ## Live application
 
 - **Frontend:** [SushiMania](https://sushimania-seven.vercel.app/)
 - **Backend API:** [SushiMania API](https://sushimania-d5eye3bcg4ewaca2.denmarkeast-01.azurewebsites.net/)
+- Wireframes: [Figma UI design](https://www.figma.com/board/KZQkhzzn2JAwfF2RzaIfOl/Untitled?node-id=0-1&t=j8AzXZwVuCpgPO0m-1)
+- Task board: [Trello](https://trello.com/b/NwpUyzNG/ravintola)
 
 ## 1. Idea and target group
 
@@ -34,11 +38,15 @@ The application brings a restaurant's menu, ordering, and staff tools into one p
 - Switch between Finnish and English.
 - View the restaurant's contact information, opening hours, and location.
 
+<img src="./img/menu.png" alt="SushiMania menu" width="800">
+
 ### Staff features
 
 - **Moderator view:** review orders and update their status, such as new, preparing, ready, picked up, or cancelled.
 - **Admin panel:** add, edit, and remove menu items, including their prices, dietary details, availability, and images.
 - Customer, moderator, and admin permissions are checked in both the frontend and backend.
+
+<img src="./img/admin.png" alt="SushiMania admin" width="800">
 
 ### Backend and data
 
@@ -92,7 +100,7 @@ webravintola/
 
 ## 5. How to test the application
 
-### Test the deployed application
+### Test the deployed application (online)
 
 1. Open the [SushiMania frontend](https://sushimania-seven.vercel.app/). Open the [backend API](https://sushimania-d5eye3bcg4ewaca2.denmarkeast-01.azurewebsites.net/) to confirm that the backend responds.
 2. On the home page, review the current deal, restaurant information, and location.
@@ -102,9 +110,10 @@ webravintola/
 6. Submit a pickup order as a guest. Then register an account, sign in, and submit another order while signed in.
 7. Open the profile to edit account details, view order history, and change the password. Sign in again with the new password.
 8. Sign out and try opening `/profile`, `/moderator`, and `/admin` directly. Protected pages should require an authorized account.
-9. With an authorized staff account, open `/moderator` and change an order's status. In `/admin`, add or edit a menu item and check that the change appears in the menu. If image upload is configured, try adding an image too.
-10. Change the daily deal in the admin panel and reload the page in the same browser. The deal is browser-local and is not shared with other users.
-11. Visit `/contact` and check the address, contact details, opening hours, and map. Privacy Policy, Instagram, and Facebook currently lead to placeholder pages.
+9. Log in with credentials of staff accounts listed in paragraph 6 (admin or moderator) to check their features as well.
+10. With an authorized staff account, open `/moderator` and change an order's status. In `/admin`, add or edit a menu item and check that the change appears in the menu. If image upload is configured, try adding an image too.
+11. Change the daily deal in the admin panel and reload the page in the same browser. The deal is browser-local and is not shared with other users.
+12. Visit `/contact` and check the address, contact details, opening hours, and map. Privacy Policy, Instagram, and Facebook currently lead to placeholder pages.
 
 Staff accounts for the deployed application are not published here. Ask the project team for authorized test access. Use a local development database for destructive tests; the live application uses shared data.
 
@@ -167,7 +176,7 @@ Set the database connection and a strong JWT secret in `backend/.env`. Use crede
 
 ```dotenv
 DB_HOST=localhost
-DB_PORT=1433
+DB_PORT=1433 (or 3306)
 DB_NAME=sushimania_db
 DB_USER=your-database-user
 DB_PASSWORD=your-database-password
@@ -175,7 +184,7 @@ DB_SSL=true
 JWT_SECRET=replace-with-a-long-random-secret
 ```
 
-For local image uploads, also configure `BLOB_READ_WRITE_TOKEN`. To test delivery ETA and geocoding, configure `OSRM_BASE_URL`, `DIGITRANSIT_GEOCODE_URL`, and `DIGITRANSIT_SUBSCRIPTION_KEY`. These integrations are not needed to browse the menu or place a basic order.
+For local image uploads, also configure `BLOB_READ_WRITE_TOKEN`. To test delivery ETA and geocoding, configure `OSRM_BASE_URL`, `DIGITRANSIT_GEOCODE_URL`, and `DIGITRANSIT_SUBSCRIPTION_KEY`. These integrations are not needed to browse the menu or place a basic order. This app currently contains the code for local image storage, however the API uses the external Blob link to maintain images and the old local one is unused. If you want to check local image uploads, contact the team.
 
 Set the frontend API URL in `frontend/.env`:
 
@@ -227,6 +236,3 @@ Open the local frontend URL printed by Vite (normally `http://localhost:5173`).
 | Daniel M. | API endpoints, SQL queries, and database updates                             |
 | Illia V.  | Azure and Vercel deployment, login, and registration                         |
 | Niklas W. | Database, product images and categories, dietary information, and CSS        |
-
-- Wireframes: [Figma UI design](https://www.figma.com/board/KZQkhzzn2JAwfF2RzaIfOl/Untitled?node-id=0-1&t=j8AzXZwVuCpgPO0m-1)
-- Task board: [Trello](https://trello.com/b/NwpUyzNG/ravintola)
