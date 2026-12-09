@@ -62,6 +62,7 @@ CREATE TABLE orders (
   customer_name VARCHAR(100) NOT NULL,
   phone         VARCHAR(30)  NOT NULL,
   address       VARCHAR(255) NOT NULL,
+  city          VARCHAR(80)  NULL,
   comment       VARCHAR(255) NULL,
   status        ENUM('new','preparing','ready','picked_up','cancelled') NOT NULL DEFAULT 'new',
   total         DECIMAL(8,2) NOT NULL DEFAULT 0.00,
