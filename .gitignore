@@ -32,3 +32,20 @@ database/*.db-shm
 # Uploaded menu images
 backend/uploads/*
 !backend/uploads/.gitkeep
+# Playwright E2E reports
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# Playwright E2E reports
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# Playwright E2E reports
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
