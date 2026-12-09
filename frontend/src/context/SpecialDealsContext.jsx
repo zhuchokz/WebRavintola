@@ -2,6 +2,14 @@ import dealsData from '../data/deals.json';
 import { useLanguage } from './useLanguage.js';
 import { SpecialDealsContext } from './useSpecialDeals.js';
 
+/**
+ * Resolves today's deal from `deals.json` (holiday → Wednesday → default)
+ * and exposes cart discount calculation for the UI.
+ * Must sit under {@link LanguageProvider}.
+ * @param {object} props
+ * @param {import('react').ReactNode} props.children
+ * @returns {import('react').ReactElement}
+ */
 export const SpecialDealsProvider = ({ children }) => {
   const { lang } = useLanguage();
   const isFi = lang === 'FI';
@@ -39,6 +47,11 @@ export const SpecialDealsProvider = ({ children }) => {
     description: isFi ? rawDeal.description_fi : rawDeal.description_en,
   };
 
+  /**
+   * Pick the best cart discount: today's deal percent, or 10% when subtotal >= 30 €.
+   * @param {Array<{price: number|string, quantity: number}>} cartItems
+   * @returns {{amount: number, percent: number, label: string}}
+   */
   const getCartDiscount = (cartItems) => {
     const subtotal = cartItems.reduce(
       (sum, item) => sum + Number(item.price) * item.quantity,

@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { LanguageContext } from "./useLanguage.js";
 
+/**
+ * Static EN/FI UI string tables keyed by translation id.
+ * @type {{EN: object, FI: object}}
+ */
 const translations = {
   EN: {
     menu: "Menu",
@@ -339,6 +343,12 @@ const translations = {
   },
 };
 
+/**
+ * Provides `lang` (`EN`|`FI`), `setLang`, and the active string map `t`.
+ * @param {object} props
+ * @param {import('react').ReactNode} props.children
+ * @returns {import('react').ReactElement}
+ */
 export const LanguageProvider = ({ children }) => {
   const [lang, setLang] = useState("EN");
   const t = translations[lang];
