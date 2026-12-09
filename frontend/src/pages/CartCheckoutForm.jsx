@@ -17,18 +17,7 @@ const CartCheckoutForm = ({cartItems, user, t, clearCart, onOrderSuccess}) => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    if (!user) return;
-    setCustomerInfo((prev) => ({
-      ...prev,
-      name: prev.name || user.name || '',
-      phone: prev.phone || user.phone || '',
-      address: prev.address || user.address || '',
-      city:
-        prev.city ||
-        (ALLOWED_CITIES.includes(user.city) ? user.city : 'Vantaa'),
-    }));
-  }, [user]);
+
 
   const handleInputChange = (e) => {
     const {name, value} = e.target;

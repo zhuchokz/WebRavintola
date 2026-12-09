@@ -135,34 +135,57 @@ const OrderSuccess = () => {
           ? 1
           : 0;
 
-  const steps = [
-    t.orderStepConfirmed,
-    t.orderStepPreparing,
-    t.orderStepCourier,
-    t.orderStepDelivered,
-  ];
+    const steps = isFi
+    ? [
+        t.orderStepConfirmed || 'Tilaus vastaanotettu',
+        t.orderStepPreparing || 'Valmistetaan keittiössä',
+        t.orderStepCourier || 'Kuljettaja matkalla',
+        t.orderStepDelivered || 'Perillä!',
+      ]
+    : [
+        t.orderStepConfirmed || 'Order confirmed',
+        t.orderStepPreparing || 'Rolling your sushi',
+        t.orderStepCourier || 'Courier on the way',
+        t.orderStepDelivered || 'Delivered!',
+      ];
+
+  const eyebrowTemplate =
+    t.orderSuccessEyebrow ||
+    (isFi ? 'TILAUS #{id} VAHVISTETTU' : 'ORDER #{id} CONFIRMED');
 
   return (
     <div className="order-success-container">
       <div className="order-success-wrapper">
         <section className="success-hero-card">
           <span className="success-eyebrow">
-            {t.orderSuccessEyebrow.replace('{id}', order.id)}
+            {eyebrowTemplate.replace('{id}', order.id ?? '')}
           </span>
 
-          <h1 className="success-title">{t.orderSuccessTitle}</h1>
+          <h1 className="success-title">
+            {t.orderSuccessTitle ||
+              (isFi
+                ? 'Kiitos tilauksestasi! Kokkimme aloittivat jo.'
+                : 'Thank you! Our chefs have started rolling.')}
+          </h1>
 
           <div className="timer-showcase">
             <div className="timer-box">
-              <span className="timer-label">{t.estimatedDeliveryIn}</span>
+              <span className="timer-label">
+                {t.estimatedDeliveryIn ||
+                  (isFi ? 'ARVIOITU TOIMITUSAIKA' : 'ESTIMATED DELIVERY IN')}
+              </span>
               <div className="timer-digits">
-                {secondsLeft > 0 ? `${mins}:${secs}` : t.orderArrived}
+                {secondsLeft > 0
+                  ? `${mins}:${secs}`
+                  : t.orderArrived || (isFi ? 'Perillä!' : 'Arrived!')}
               </div>
               {routeInfo && (
                 <span className="route-meta">
-                  {t.distanceLabel} {routeInfo.distanceKm} km • ~
-                  {routeInfo.prepMinutes} min {t.prepTimeLabel} +{' '}
-                  {routeInfo.driveMinutes} min {t.drivingTimeLabel}
+                  {t.distanceLabel || (isFi ? 'Etäisyys' : 'Distance')}{' '}
+                  {routeInfo.distanceKm} km • ~{routeInfo.prepMinutes} min{' '}
+                  {t.prepTimeLabel || (isFi ? 'valmistus' : 'prep')} +{' '}
+                  {routeInfo.driveMinutes} min{' '}
+                  {t.drivingTimeLabel || (isFi ? 'kuljetus' : 'drive')}
                 </span>
               )}
             </div>
@@ -171,7 +194,7 @@ const OrderSuccess = () => {
           <div className="order-steps">
             {steps.map((label, idx) => (
               <div
-                key={label}
+                key={idx}
                 className={`step-item ${idx <= currentStep ? 'active' : ''}`}
               >
                 <div className="step-dot">
@@ -185,17 +208,17 @@ const OrderSuccess = () => {
 
         <div className="success-details-grid">
           <div className="success-card">
-            <h2>{t.deliveryDetails}</h2>
+            <h2>{t.deliveryDetails || (isFi ? 'Toimitustiedot' : 'Delivery Details')}</h2>
             <div className="detail-row">
-              <span>{t.recipient}</span>
+              <span>{t.recipient || (isFi ? 'Vastaanottaja' : 'Recipient')}</span>
               <strong>{order.customer_name}</strong>
             </div>
             <div className="detail-row">
-              <span>{t.phone}</span>
+              <span>{t.phone || (isFi ? 'Puhelin' : 'Phone')}</span>
               <strong>{order.phone}</strong>
             </div>
             <div className="detail-row">
-              <span>{t.deliveryAddress}</span>
+              <span>{t.deliveryAddress || (isFi ? 'Toimitusosoite' : 'Address')}</span>
               <strong>
                 {order.address}
                 {order.city ? `, ${order.city}` : ''}
@@ -203,14 +226,14 @@ const OrderSuccess = () => {
             </div>
             {order.comment && (
               <div className="detail-row">
-                <span>{t.commentLabel}</span>
+                <span>{t.commentLabel || (isFi ? 'Lisätiedot' : 'Comment')}</span>
                 <strong>{order.comment}</strong>
               </div>
             )}
           </div>
 
           <div className="success-card">
-            <h2>{t.orderSummary}</h2>
+            <h2>{t.orderSummary || (isFi ? 'Tilauksen sisältö' : 'Order Summary')}</h2>
             <div className="ordered-items-list">
               {items.map((item) => {
                 const name = isFi && item.name_fi ? item.name_fi : item.name;
@@ -226,12 +249,12 @@ const OrderSuccess = () => {
             </div>
 
             <div className="ordered-total-row">
-              <span>{t.paidTotal}</span>
+              <span>{t.paidTotal || (isFi ? 'Maksettu yhteensä' : 'Total Paid')}</span>
               <strong>{Number(order.total).toFixed(2)} €</strong>
             </div>
 
             <Link to="/menu" className="back-menu-btn">
-              {t.backToMenu} →
+              {t.backToMenu || (isFi ? 'Takaisin ruokalistaan' : 'Back to Menu')} →
             </Link>
           </div>
         </div>
@@ -241,3 +264,4 @@ const OrderSuccess = () => {
 };
 
 export default OrderSuccess;
+
