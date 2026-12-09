@@ -33,8 +33,8 @@ ORDER BY category;
 -- ============================================================
 
 -- Uusi tilaus. user_id voi olla NULL, jos tilaaja ei ole kirjautunut.
-INSERT INTO orders (user_id, customer_name, phone, address, comment, status, total)
-VALUES (?, ?, ?, ?, ?, 'new', ?);
+INSERT INTO orders (user_id, customer_name, phone, address, city, comment, status, total)
+VALUES (?, ?, ?, ?, ?, ?, 'new', ?);
 
 -- Tilausrivit. price ja name_snapshot kopioidaan tilaamishetken arvoista,
 -- jotta ruokalistan myöhempi muutos ei muuta vanhaa tilausta.
