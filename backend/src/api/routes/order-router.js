@@ -13,6 +13,7 @@ import {
   isMod,
 } from '../../middlewares/authentication.js';
 import {validationErrors} from '../../middlewares/error-handlers.js';
+import {ALLOWED_CITIES} from '../../utils/delivery-service.js';
 
 const orderRouter = express.Router();
 
@@ -40,6 +41,11 @@ orderRouter
       .isLength({min: 5, max: 255})
       .withMessage('Delivery address is required')
       .escape(),
+    body('city')
+      .isString()
+      .trim()
+      .isIn([...ALLOWED_CITIES])
+      .withMessage('Delivery city is not supported'),
     body('comment').optional().trim().escape(),
     body('items')
       .isArray({min: 1})

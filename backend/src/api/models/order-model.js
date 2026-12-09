@@ -29,7 +29,7 @@ const getAppliedDiscountPercent = (subtotal, now = new Date()) => {
  */
 const getOrderById = async (orderId) => {
   const [orders] = await promisePool.query(
-    `SELECT id, user_id, customer_name, phone, address, comment, status, total, created_at
+    `SELECT id, user_id, customer_name, phone, address, city, comment, status, total, created_at
      FROM orders WHERE id = ?`,
     [orderId]
   );
@@ -49,7 +49,7 @@ const getOrderById = async (orderId) => {
  */
 const getAllOrders = async () => {
   const [rows] = await promisePool.query(
-    `SELECT id, user_id, customer_name, phone, address, comment, status, total, created_at
+    `SELECT id, user_id, customer_name, phone, address, city, comment, status, total, created_at
      FROM orders
      ORDER BY created_at DESC, id DESC`
   );
@@ -83,7 +83,7 @@ const getAllOrders = async () => {
  */
 const getOrdersByUserId = async (userId) => {
   const [orders] = await promisePool.query(
-    `SELECT id, customer_name, phone, address, comment, status, total, created_at
+    `SELECT id, customer_name, phone, address, city, comment, status, total, created_at
      FROM orders
      WHERE user_id = ?
      ORDER BY created_at DESC, id DESC`,
@@ -113,6 +113,7 @@ const createOrder = async ({
   customer_name,
   phone,
   address,
+  city,
   comment = null,
   items,
 }) => {
@@ -163,9 +164,9 @@ const createOrder = async ({
     const total = Number((subtotal - discount + deliveryFee).toFixed(2));
 
     const [orderResult] = await connection.query(
-      `INSERT INTO orders (user_id, customer_name, phone, address, comment, status, total)
-       VALUES (?, ?, ?, ?, ?, 'new', ?)`,
-      [user_id, customer_name, phone, address, comment || null, total]
+      `INSERT INTO orders (user_id, customer_name, phone, address, city, comment, status, total)
+       VALUES (?, ?, ?, ?, ?, ?, 'new', ?)`,
+      [user_id, customer_name, phone, address, city, comment || null, total]
     );
     const orderId = orderResult.insertId;
 

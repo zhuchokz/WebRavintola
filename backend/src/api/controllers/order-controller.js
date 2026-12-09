@@ -11,13 +11,14 @@ const postOrder = async (req, res, next) => {
   try {
     // optionalAuth attaches res.locals.user if a valid JWT was provided; otherwise null (guest order)
     const userId = res.locals.user?.id ?? null;
-    const {customer_name, phone, address, comment, items} = req.body;
+    const {customer_name, phone, address, city, comment, items} = req.body;
 
     const created = await createOrder({
       user_id: userId,
       customer_name,
       phone,
       address,
+      city,
       comment,
       items,
     });
