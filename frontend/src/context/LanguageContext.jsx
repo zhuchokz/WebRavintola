@@ -346,8 +346,8 @@ const translations = {
 /**
  * Provides `lang` (`EN`|`FI`), `setLang`, and the active string map `t`.
  * @param {object} props
- * @param {import('react').ReactNode} props.children
- * @returns {import('react').ReactElement}
+ * @param {*} props.children
+ * @returns {*} React element
  */
 export const LanguageProvider = ({ children }) => {
   const [lang, setLang] = useState("EN");

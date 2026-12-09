@@ -3,9 +3,9 @@ import 'dotenv/config';
 
 /**
  * Require a valid Bearer JWT. Sets `res.locals.user` to the token payload (`id`, `role`).
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {void}
  */
 const authenticateToken = (req, res, next) => {
@@ -31,9 +31,9 @@ const authenticateToken = (req, res, next) => {
 /**
  * Optionally attach `res.locals.user` when a valid JWT is present; otherwise leave null/undefined.
  * Never fails the request for a missing or invalid token.
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {void}
  */
 const optionalAuth = (req, res, next) => {
@@ -52,9 +52,9 @@ const optionalAuth = (req, res, next) => {
 
 /**
  * Require `res.locals.user.role === 'admin'`.
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {void}
  */
 const isAdmin = (req, res, next) => {
@@ -68,9 +68,9 @@ const isAdmin = (req, res, next) => {
 
 /**
  * Require moderator or admin role on `res.locals.user`.
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {void}
  */
 const isMod = (req, res, next) => {
@@ -85,9 +85,9 @@ const isMod = (req, res, next) => {
 
 /**
  * Allow access when the caller is admin or the `:id` param matches their user id.
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {void}
  */
 const authorizeSelfOrAdmin = (req, res, next) => {
@@ -104,9 +104,9 @@ const authorizeSelfOrAdmin = (req, res, next) => {
 /**
  * Authorize a user update: admin can change any fields; self may only change
  * `name`, `email`, `password`, and `phone`.
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {void}
  */
 const authorizeUserUpdate = (req, res, next) => {

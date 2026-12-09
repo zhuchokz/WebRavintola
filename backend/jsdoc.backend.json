@@ -1,0 +1,11 @@
+{
+  "source": {
+    "include": ["src"],
+    "includePattern": "\\.(js|jsx)$",
+    "excludePattern": "(node_modules|dist|build)"
+  },
+  "opts": {
+    "destination": "../docs/backend",
+    "recurse": true
+  }
+}

@@ -6,9 +6,9 @@ import {createUser, findUserByEmail} from '../models/user-model.js';
 
 /**
  * Register a new customer account.
- * @param {import('express').Request} req Body: `name`, `email`, `password`, optional `phone`
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req Body: `name`, `email`, `password`, optional `phone`
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {Promise<void>}
  */
 const register = async (req, res, next) => {
@@ -57,9 +57,9 @@ const register = async (req, res, next) => {
 
 /**
  * Authenticate with email/password and issue a JWT (1 hour).
- * @param {import('express').Request} req Body: `email`, `password`
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req Body: `email`, `password`
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {Promise<void>}
  */
 const login = async (req, res, next) => {

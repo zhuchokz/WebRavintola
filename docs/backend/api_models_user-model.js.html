@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: api/models/user-model.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: api/models/user-model.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import promisePool from '../../utils/db-connection.js';
+
+/**
+ * Find a user by email (includes `password_hash` for login).
+ * @param {string} email Normalized email
+ * @returns {Promise&lt;object|null>}
+ */
+const findUserByEmail = async (email) => {
+  const [rows] = await promisePool.execute(
+    'SELECT id, name, email, password_hash, phone, role, created_at FROM users WHERE email = ? LIMIT 1',
+    [email]
+  );
+  return rows[0] || null;
+};
+
+/**
+ * Find a user by id (no password hash).
+ * @param {number} id
+ * @returns {Promise&lt;object|null>}
+ */
+const findUserById = async (id) => {
+  const [rows] = await promisePool.execute(
+    'SELECT id, name, email, phone, role, created_at FROM users WHERE id = ? LIMIT 1',
+    [id]
+  );
+  return rows[0] || null;
+};
+
+/**
+ * List all users ordered by id (no password hashes).
+ * @returns {Promise&lt;object[]>}
+ */
+const listUsers = async () => {
+  const [rows] = await promisePool.execute(
+    'SELECT id, name, email, phone, role, created_at FROM users ORDER BY id'
+  );
+  return rows;
+};
+
+/**
+ * Insert a user and return the new primary key.
+ * @param {object} user
+ * @param {string} user.name
+ * @param {string} user.email
+ * @param {string} user.passwordHash bcrypt hash
+ * @param {string|null} [user.phone]
+ * @param {string} user.role `customer` | `moderator` | `admin`
+ * @returns {Promise&lt;number>} Insert id
+ */
+const createUser = async ({name, email, passwordHash, phone, role}) => {
+  const [result] = await promisePool.execute(
+    `INSERT INTO users (name, email, password_hash, phone, role, created_at)
+     VALUES (?, ?, ?, ?, ?, NOW())`,
+    [name, email, passwordHash, phone || null, role]
+  );
+  return result.insertId;
+};
+
+/**
+ * Update an existing user. Pass `passwordHash` to change the password.
+ * @param {number} id
+ * @param {object} updates
+ * @param {string} [updates.name]
+ * @param {string} [updates.email]
+ * @param {string|null} [updates.phone]
+ * @param {string} [updates.role]
+ * @param {string} [updates.passwordHash]
+ * @returns {Promise&lt;object|null>} Updated safe user row, or null if missing
+ */
+const updateUser = async (id, updates) => {
+  const existing = await findUserById(id);
+  if (!existing) return null;
+
+  const updated = {...existing, ...updates};
+  const fields = ['name = ?', 'email = ?', 'phone = ?', 'role = ?'];
+  const values = [updated.name, updated.email, updated.phone, updated.role];
+
+  if (updates.passwordHash !== undefined) {
+    fields.push('password_hash = ?');
+    values.push(updates.passwordHash);
+  }
+
+  values.push(id);
+  await promisePool.execute(
+    `UPDATE users SET ${fields.join(', ')} WHERE id = ?`,
+    values
+  );
+  return findUserById(id);
+};
+
+/**
+ * Delete a user by id.
+ * @param {number} id
+ * @returns {Promise&lt;boolean>} True when a row was deleted
+ */
+const deleteUser = async (id) => {
+  const [result] = await promisePool.execute('DELETE FROM users WHERE id = ?', [
+    id,
+  ]);
+  return result.affectedRows > 0;
+};
+
+export {
+  findUserByEmail,
+  findUserById,
+  listUsers,
+  createUser,
+  updateUser,
+  deleteUser,
+};
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#ALLOWED_CITIES">ALLOWED_CITIES</a></li><li><a href="global.html#SUSHIMANIA_LOCATION">SUSHIMANIA_LOCATION</a></li><li><a href="global.html#addMenuItem">addMenuItem</a></li><li><a href="global.html#allowedRoles">allowedRoles</a></li><li><a href="global.html#authenticateToken">authenticateToken</a></li><li><a href="global.html#authorizeSelfOrAdmin">authorizeSelfOrAdmin</a></li><li><a href="global.html#authorizeUserUpdate">authorizeUserUpdate</a></li><li><a href="global.html#blobUpload">blobUpload</a></li><li><a href="global.html#calculateOsrmDeliveryEta">calculateOsrmDeliveryEta</a></li><li><a href="global.html#cleanupMenuImage">cleanupMenuImage</a></li><li><a href="global.html#closePool">closePool</a></li><li><a href="global.html#createOrder">createOrder</a></li><li><a href="global.html#createThumbnail">createThumbnail</a></li><li><a href="global.html#createUser">createUser</a></li><li><a href="global.html#deleteMenuImage">deleteMenuImage</a></li><li><a href="global.html#deleteMenuItem">deleteMenuItem</a></li><li><a href="global.html#deleteUser">deleteUser</a></li><li><a href="global.html#errorHandler">errorHandler</a></li><li><a href="global.html#findUserByEmail">findUserByEmail</a></li><li><a href="global.html#findUserById">findUserById</a></li><li><a href="global.html#geocodeAllowedAddress">geocodeAllowedAddress</a></li><li><a href="global.html#getAllMenuItems">getAllMenuItems</a></li><li><a href="global.html#getAllOrders">getAllOrders</a></li><li><a href="global.html#getAllUsers">getAllUsers</a></li><li><a href="global.html#getAppliedDiscountPercent">getAppliedDiscountPercent</a></li><li><a href="global.html#getBlobToken">getBlobToken</a></li><li><a href="global.html#getCategories">getCategories</a></li><li><a href="global.html#getMenu">getMenu</a></li><li><a href="global.html#getMenuCategories">getMenuCategories</a></li><li><a href="global.html#getMenuItemById">getMenuItemById</a></li><li><a href="global.html#getMyOrders">getMyOrders</a></li><li><a href="global.html#getOrderById">getOrderById</a></li><li><a href="global.html#getOrders">getOrders</a></li><li><a href="global.html#getOrdersByUserId">getOrdersByUserId</a></li><li><a href="global.html#getSingleMenuItem">getSingleMenuItem</a></li><li><a href="global.html#getSingleOrder">getSingleOrder</a></li><li><a href="global.html#getUserById">getUserById</a></li><li><a href="global.html#handleDeliveryEta">handleDeliveryEta</a></li><li><a href="global.html#haversineCarFallback">haversineCarFallback</a></li><li><a href="global.html#isAdmin">isAdmin</a></li><li><a href="global.html#isMod">isMod</a></li><li><a href="global.html#isVercelBlobUrl">isVercelBlobUrl</a></li><li><a href="global.html#listUsers">listUsers</a></li><li><a href="global.html#login">login</a></li><li><a href="global.html#multerErrorHandler">multerErrorHandler</a></li><li><a href="global.html#notFoundHandler">notFoundHandler</a></li><li><a href="global.html#optimizeBlobImage">optimizeBlobImage</a></li><li><a href="global.html#optionalAuth">optionalAuth</a></li><li><a href="global.html#parseUserId">parseUserId</a></li><li><a href="global.html#patchOrderStatus">patchOrderStatus</a></li><li><a href="global.html#pool">pool</a></li><li><a href="global.html#postMenuItem">postMenuItem</a></li><li><a href="global.html#postOrder">postOrder</a></li><li><a href="global.html#postUser">postUser</a></li><li><a href="global.html#promisePool">promisePool</a></li><li><a href="global.html#putMenuItem">putMenuItem</a></li><li><a href="global.html#putUser">putUser</a></li><li><a href="global.html#queryOsrmDriving">queryOsrmDriving</a></li><li><a href="global.html#register">register</a></li><li><a href="global.html#removeMenuItem">removeMenuItem</a></li><li><a href="global.html#router">router</a></li><li><a href="global.html#storage">storage</a></li><li><a href="global.html#updateMenuItem">updateMenuItem</a></li><li><a href="global.html#updateOrderStatus">updateOrderStatus</a></li><li><a href="global.html#updateUser">updateUser</a></li><li><a href="global.html#upload">upload</a></li><li><a href="global.html#uploadImageToBlob">uploadImageToBlob</a></li><li><a href="global.html#uploadMenuImage">uploadMenuImage</a></li><li><a href="global.html#validationErrors">validationErrors</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 09 2026 22:20:21 GMT+0200 (Itä-Euroopan normaaliaika)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

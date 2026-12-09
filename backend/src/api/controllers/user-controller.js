@@ -23,8 +23,8 @@ const parseUserId = (value) => {
 
 /**
  * List all users (admin).
- * @param {import('express').Request} req
- * @param {import('express').Response} res
+ * @param {express.Request} req
+ * @param {express.Response} res
  * @returns {Promise<void>}
  * @throws {Error} Database errors are rethrown for the error middleware
  */
@@ -39,8 +39,8 @@ const getAllUsers = async (req, res) => {
 
 /**
  * Get a user by id (self or admin).
- * @param {import('express').Request} req Params: `id`
- * @param {import('express').Response} res
+ * @param {express.Request} req Params: `id`
+ * @param {express.Response} res
  * @returns {Promise<void>}
  * @throws {Error} 400 invalid id, 404 not found
  */
@@ -67,8 +67,8 @@ const getUserById = async (req, res) => {
 
 /**
  * Create a user with an optional role (admin). Defaults to `customer`.
- * @param {import('express').Request} req
- * @param {import('express').Response} res
+ * @param {express.Request} req
+ * @param {express.Response} res
  * @returns {Promise<void>}
  * @throws {Error} 400 validation, 409 email taken
  */
@@ -130,8 +130,8 @@ const postUser = async (req, res) => {
 
 /**
  * Update user fields. Role changes are expected to be gated by middleware.
- * @param {import('express').Request} req Params: `id`
- * @param {import('express').Response} res
+ * @param {express.Request} req Params: `id`
+ * @param {express.Response} res
  * @returns {Promise<void>}
  * @throws {Error} 400/404/409 depending on input
  */
@@ -225,8 +225,8 @@ const putUser = async (req, res) => {
 
 /**
  * Delete a user by id (admin).
- * @param {import('express').Request} req Params: `id`
- * @param {import('express').Response} res
+ * @param {express.Request} req Params: `id`
+ * @param {express.Response} res
  * @returns {Promise<void>}
  * @throws {Error} 400 invalid id, 404 not found
  */

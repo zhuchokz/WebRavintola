@@ -25,9 +25,9 @@ const cleanupMenuImage = async (url, context) => {
 /**
  * List menu items with optional category, diet, sort, and availability filters.
  * Pass `?all=true` to include unavailable items (admin panel).
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {Promise<void>}
  */
 const getMenu = async (req, res, next) => {
@@ -49,9 +49,9 @@ const getMenu = async (req, res, next) => {
 
 /**
  * Return distinct menu categories from the database.
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {Promise<void>}
  */
 const getCategories = async (req, res, next) => {
@@ -65,9 +65,9 @@ const getCategories = async (req, res, next) => {
 
 /**
  * Get a single menu item by id.
- * @param {import('express').Request} req Params: `id`
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req Params: `id`
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {Promise<void>}
  */
 const getSingleMenuItem = async (req, res, next) => {
@@ -86,9 +86,9 @@ const getSingleMenuItem = async (req, res, next) => {
 
 /**
  * Create a menu item (moderator/admin). Optional image URL from `req.blobImageUrl`.
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {Promise<void>}
  */
 const postMenuItem = async (req, res, next) => {
@@ -115,9 +115,9 @@ const postMenuItem = async (req, res, next) => {
 
 /**
  * Update a menu item (moderator/admin). Replaces blob image when provided.
- * @param {import('express').Request} req Params: `id`
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req Params: `id`
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {Promise<void>}
  */
 const putMenuItem = async (req, res, next) => {
@@ -163,9 +163,9 @@ const putMenuItem = async (req, res, next) => {
 
 /**
  * Delete a menu item and its blob image when present.
- * @param {import('express').Request} req Params: `id`
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req Params: `id`
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {Promise<void>}
  */
 const removeMenuItem = async (req, res, next) => {

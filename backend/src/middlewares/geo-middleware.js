@@ -7,9 +7,9 @@ import {
 /**
  * Validate city/address, geocode (Digitransit or Nominatim), then return OSRM ETA.
  * Body: `city`, optional `address` / `postalCode` (at least one of the latter).
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {Promise<void>}
  */
 const handleDeliveryEta = async (req, res, next) => {

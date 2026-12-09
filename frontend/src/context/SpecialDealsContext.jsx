@@ -7,8 +7,8 @@ import { SpecialDealsContext } from './useSpecialDeals.js';
  * and exposes cart discount calculation for the UI.
  * Must sit under {@link LanguageProvider}.
  * @param {object} props
- * @param {import('react').ReactNode} props.children
- * @returns {import('react').ReactElement}
+ * @param {*} props.children
+ * @returns {*} React element
  */
 export const SpecialDealsProvider = ({ children }) => {
   const { lang } = useLanguage();

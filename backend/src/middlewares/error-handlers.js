@@ -2,9 +2,9 @@ import {validationResult} from 'express-validator';
 
 /**
  * Forward unmatched routes as a 404 error.
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {void}
  */
 const notFoundHandler = (req, res, next) => {
@@ -16,9 +16,9 @@ const notFoundHandler = (req, res, next) => {
 /**
  * Convert Multer upload errors into JSON responses (413 for oversized files).
  * @param {Error} err
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {void}
  */
 const multerErrorHandler = (err, req, res, next) => {
@@ -35,10 +35,10 @@ const multerErrorHandler = (err, req, res, next) => {
 
 /**
  * Central JSON error responder. Uses `err.status` when set, otherwise 500.
- * @param {Error & {status?: number}} err
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {Error} err May include a numeric `status` property
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {void}
  */
 const errorHandler = (err, req, res, next) => {
@@ -52,9 +52,9 @@ const errorHandler = (err, req, res, next) => {
 
 /**
  * Fail the request with 400 when express-validator reported errors.
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {void}
  */
 const validationErrors = (req, res, next) => {

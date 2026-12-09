@@ -66,8 +66,8 @@ const readSession = () => {
  * Provides auth state (`user`, `token`, `login`, `logout`, `sessionExpired`).
  * Schedules logout when the JWT expires and redirects home on expiry.
  * @param {object} props
- * @param {import('react').ReactNode} props.children
- * @returns {import('react').ReactElement}
+ * @param {*} props.children
+ * @returns {*} React element
  */
 const AuthProvider = ({children}) => {
   const navigate = useNavigate();

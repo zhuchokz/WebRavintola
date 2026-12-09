@@ -123,7 +123,7 @@ const getOrdersByUserId = async (userId) => {
  * @param {string} payload.address
  * @param {string} payload.city
  * @param {string|null} [payload.comment=null]
- * @param {Array<{menu_item_id?: number, id?: number, quantity: number}>} payload.items
+ * @param {Array<Object>} payload.items Each item has a quantity and either `menu_item_id` or `id`
  * @returns {Promise<object>} Created order with pricing breakdown fields
  * @throws {Error} Rolls back on failure; may set `error.status` (e.g. 400 unavailable item)
  */

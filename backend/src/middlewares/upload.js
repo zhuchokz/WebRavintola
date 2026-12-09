@@ -17,7 +17,7 @@ const storage = multer.diskStorage({
 
 /**
  * Multer instance that stores images on local disk (max 10 MB, images only).
- * @type {import('multer').Multer}
+ * @type {Function}
  */
 const upload = multer({
   storage,
@@ -37,9 +37,9 @@ const upload = multer({
 
 /**
  * Create a 300×300 PNG thumbnail next to a disk-uploaded file.
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {Promise<void>}
  */
 const createThumbnail = async (req, res, next) => {
@@ -64,7 +64,7 @@ const createThumbnail = async (req, res, next) => {
 
 /**
  * Multer instance that keeps the upload in memory for Vercel Blob (max 10 MB).
- * @type {import('multer').Multer}
+ * @type {Function}
  */
 const blobUpload = multer({
   storage: multer.memoryStorage(),
@@ -84,9 +84,9 @@ const blobUpload = multer({
 
 /**
  * Optimize an in-memory upload to WebP (max 1600px) before Blob upload.
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {Promise<void>}
  */
 const optimizeBlobImage = async (req, res, next) => {
@@ -114,9 +114,9 @@ const optimizeBlobImage = async (req, res, next) => {
 
 /**
  * Upload `req.file.buffer` to Vercel Blob and set `req.blobImageUrl`.
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
  * @returns {Promise<void>}
  */
 const uploadImageToBlob = async (req, res, next) => {

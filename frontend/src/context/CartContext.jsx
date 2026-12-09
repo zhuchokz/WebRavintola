@@ -20,8 +20,8 @@ const readSavedCart = () => {
 /**
  * Provides cart state persisted in `localStorage`.
  * @param {object} props
- * @param {import('react').ReactNode} props.children
- * @returns {import('react').ReactElement}
+ * @param {*} props.children
+ * @returns {*} React element
  */
 export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState(readSavedCart);
