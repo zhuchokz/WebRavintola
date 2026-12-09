@@ -1,7 +1,7 @@
 const OSRM_BASE_URL = process.env.OSRM_BASE_URL;
 const DIGITRANSIT_GEOCODE_URL = process.env.DIGITRANSIT_GEOCODE_URL;
 
-// Only these 4 municipalities are allowed
+/** Municipalities where delivery is offered. */
 export const ALLOWED_CITIES = new Set([
   'Helsinki',
   'Vantaa',
@@ -9,7 +9,7 @@ export const ALLOWED_CITIES = new Set([
   'Kauniainen',
 ]);
 
-// Update to Sushimania's exact Helsinki coordinates
+/** Restaurant coordinates used as the OSRM route origin. */
 const SUSHIMANIA_LOCATION = {
   lat: 60.2587,
   lon: 24.8447,
@@ -18,6 +18,14 @@ const SUSHIMANIA_LOCATION = {
 const KITCHEN_PREP_MINUTES = 15;
 const MAX_DELIVERY_KM = 15;
 
+/**
+ * Approximate road distance/time when OSRM is unavailable (haversine × 1.3, ~30 km/h).
+ * @param {number} fromLat
+ * @param {number} fromLon
+ * @param {number} toLat
+ * @param {number} toLon
+ * @returns {{source: string, distanceKm: number, drivingMinutes: number}}
+ */
 function haversineCarFallback(fromLat, fromLon, toLat, toLon) {
   const toRad = (deg) => (deg * Math.PI) / 180;
   const R = 6371;
@@ -39,8 +47,14 @@ function haversineCarFallback(fromLat, fromLon, toLat, toLon) {
   };
 }
 
+/**
+ * Query the public OSRM driving route API between two points.
+ * @param {{lat: number, lon: number}} from
+ * @param {{lat: number, lon: number}} to
+ * @returns {Promise<{source: string, distanceKm: number, drivingMinutes: number}>}
+ * @throws {Error} On HTTP failure, timeout, or missing route
+ */
 async function queryOsrmDriving(from, to) {
-  // OSRM requires longitude,latitude order
   const coords = `${from.lon},${from.lat};${to.lon},${to.lat}`;
   const url = `${OSRM_BASE_URL}/${coords}?overview=false`;
 
@@ -69,6 +83,15 @@ async function queryOsrmDriving(from, to) {
   }
 }
 
+/**
+ * Geocode an address inside an allowed city (Digitransit if keyed, else Nominatim).
+ * @param {object} query
+ * @param {string} [query.address]
+ * @param {string} [query.postalCode]
+ * @param {string} query.city Must be in {@link ALLOWED_CITIES}
+ * @returns {Promise<{lat: number, lon: number, city: string, postalCode: string|null, formattedAddress: string}|null>}
+ * @throws {Error} On geocoder HTTP failure
+ */
 export async function geocodeAllowedAddress({address, postalCode, city}) {
   const apiKey = process.env.DIGITRANSIT_SUBSCRIPTION_KEY;
   const searchParts = [address, postalCode, city]
@@ -76,7 +99,6 @@ export async function geocodeAllowedAddress({address, postalCode, city}) {
     .filter(Boolean);
   const text = encodeURIComponent(searchParts.join(', '));
 
-  // Uses Digitransit Geocoding if key is set; otherwise falls back to OpenStreetMap Nominatim
   if (apiKey) {
     const url =
       `${DIGITRANSIT_GEOCODE_URL}?text=${text}&size=5&boundary.country=FIN` +
@@ -109,7 +131,6 @@ export async function geocodeAllowedAddress({address, postalCode, city}) {
     return null;
   }
 
-  // Keyless fallback geocoder (Nominatim - max 1 req/sec, include User-Agent)
   const nomUrl = `https://nominatim.openstreetmap.org/search?q=${text}&countrycodes=fi&format=json&addressdetails=1&limit=5`;
   const res = await fetch(nomUrl, {
     headers: {'User-Agent': 'SushimaniaHelsinkiApp/1.0'},
@@ -136,6 +157,20 @@ export async function geocodeAllowedAddress({address, postalCode, city}) {
   return null;
 }
 
+/**
+ * Estimate delivery from the restaurant to a destination (OSRM, haversine fallback).
+ * Includes 15 min kitchen prep and a 15 km max radius flag.
+ * @param {{lat: number, lon: number}} destination
+ * @returns {Promise<{
+ *   deliverable: boolean,
+ *   maxDeliveryKm: number,
+ *   prepMinutes: number,
+ *   drivingMinutes: number,
+ *   totalMinutes: number,
+ *   distanceKm: number,
+ *   source: string
+ * }>}
+ */
 export async function calculateOsrmDeliveryEta(destination) {
   let route;
   try {

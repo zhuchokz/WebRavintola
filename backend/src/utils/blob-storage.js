@@ -1,10 +1,13 @@
 import {randomUUID} from 'node:crypto';
 import {del, put} from '@vercel/blob';
 
-// The vercel's blob storage host
 const BLOB_HOST_SUFFIX = '.public.blob.vercel-storage.com';
 
-// Gets the blob token of Vercel from environmental variables
+/**
+ * Read `BLOB_READ_WRITE_TOKEN` from the environment.
+ * @returns {string}
+ * @throws {Error} 500-style error when the token is missing
+ */
 const getBlobToken = () => {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) {
@@ -17,7 +20,11 @@ const getBlobToken = () => {
   return token;
 };
 
-// Checks if vercel link is valid, else it returns false
+/**
+ * Whether a URL points at public Vercel Blob storage.
+ * @param {unknown} value
+ * @returns {boolean}
+ */
 const isVercelBlobUrl = (value) => {
   try {
     const url = new URL(value);
@@ -27,7 +34,11 @@ const isVercelBlobUrl = (value) => {
   }
 };
 
-// Function to upload an image to storage and returns a url of the image
+/**
+ * Upload a WebP image buffer to Vercel Blob and return the public URL.
+ * @param {Buffer} buffer Optimized image bytes
+ * @returns {Promise<string>} Public blob URL
+ */
 const uploadMenuImage = async (buffer) => {
   const {url} = await put(`menu/${randomUUID()}.webp`, buffer, {
     access: 'public',
@@ -37,7 +48,11 @@ const uploadMenuImage = async (buffer) => {
   return url;
 };
 
-// Deletes the image from Vercel Blob Storage
+/**
+ * Delete a menu image from Vercel Blob when the URL is a blob URL; no-op otherwise.
+ * @param {string|null|undefined} url
+ * @returns {Promise<void>}
+ */
 const deleteMenuImage = async (url) => {
   if (!isVercelBlobUrl(url)) return;
   await del(url, {token: getBlobToken()});

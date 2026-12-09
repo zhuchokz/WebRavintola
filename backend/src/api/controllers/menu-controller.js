@@ -8,7 +8,12 @@ import {
 } from '../models/menu-model.js';
 import {deleteMenuImage} from '../../utils/blob-storage.js';
 
-// Helper func: deletes the image
+/**
+ * Best-effort delete of a menu image from Vercel Blob (errors are logged only).
+ * @param {string|null|undefined} url Blob URL
+ * @param {string} context Log message prefix
+ * @returns {Promise<void>}
+ */
 const cleanupMenuImage = async (url, context) => {
   try {
     await deleteMenuImage(url);
@@ -17,7 +22,14 @@ const cleanupMenuImage = async (url, context) => {
   }
 };
 
-// GET /api/menu — Public list of available dishes (pass ?all=true in admin panel to see hidden items)
+/**
+ * List menu items with optional category, diet, sort, and availability filters.
+ * Pass `?all=true` to include unavailable items (admin panel).
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const getMenu = async (req, res, next) => {
   try {
     const items = await getAllMenuItems({
@@ -35,7 +47,13 @@ const getMenu = async (req, res, next) => {
   }
 };
 
-// GET /api/menu/categories — Public list of categories
+/**
+ * Return distinct menu categories from the database.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const getCategories = async (req, res, next) => {
   try {
     const categories = await getMenuCategories();
@@ -45,7 +63,13 @@ const getCategories = async (req, res, next) => {
   }
 };
 
-// GET /api/menu/:id — Single dish details
+/**
+ * Get a single menu item by id.
+ * @param {import('express').Request} req Params: `id`
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const getSingleMenuItem = async (req, res, next) => {
   try {
     const item = await getMenuItemById(Number(req.params.id));
@@ -60,8 +84,13 @@ const getSingleMenuItem = async (req, res, next) => {
   }
 };
 
-// POST /api/menu — Admin or moderator: Create a new dish (supports optional Multer image upload)
-// Refractured to display an image from Blob url
+/**
+ * Create a menu item (moderator/admin). Optional image URL from `req.blobImageUrl`.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const postMenuItem = async (req, res, next) => {
   let uploadedImageUrl;
   let newItem;
@@ -84,8 +113,13 @@ const postMenuItem = async (req, res, next) => {
   return res.status(201).json({message: 'Menu item added', item: newItem});
 };
 
-// PUT /api/menu/:id — Admin or moderator: Update dish details or image
-// Supports blob image now
+/**
+ * Update a menu item (moderator/admin). Replaces blob image when provided.
+ * @param {import('express').Request} req Params: `id`
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const putMenuItem = async (req, res, next) => {
   const id = Number(req.params.id);
   let existing;
@@ -127,7 +161,13 @@ const putMenuItem = async (req, res, next) => {
   return res.json({message: 'Menu item updated', item: updated});
 };
 
-// DELETE /api/menu/:id — Admin: Remove dish from menu
+/**
+ * Delete a menu item and its blob image when present.
+ * @param {import('express').Request} req Params: `id`
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const removeMenuItem = async (req, res, next) => {
   try {
     const id = Number(req.params.id);

@@ -4,7 +4,13 @@ import bcrypt from 'bcrypt';
 import process from 'node:process';
 import {createUser, findUserByEmail} from '../models/user-model.js';
 
-// Register page
+/**
+ * Register a new customer account.
+ * @param {import('express').Request} req Body: `name`, `email`, `password`, optional `phone`
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const register = async (req, res, next) => {
   try {
     const {name, email, password, phone} = req.body;
@@ -49,7 +55,13 @@ const register = async (req, res, next) => {
   }
 };
 
-// Login page
+/**
+ * Authenticate with email/password and issue a JWT (1 hour).
+ * @param {import('express').Request} req Body: `email`, `password`
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const login = async (req, res, next) => {
   try {
     const {email, password} = req.body;

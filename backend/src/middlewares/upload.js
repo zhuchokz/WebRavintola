@@ -3,10 +3,10 @@ import sharp from 'sharp';
 import path from 'node:path';
 import {uploadMenuImage} from '../utils/blob-storage.js';
 
-// Multer middleware for storage path and save data
+/** Disk storage for the legacy local upload path (Azure disk is limited). */
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, 'uploads/'); // TO BE CHANGED to external storage because of limited allowed space on Azure disk
+    cb(null, 'uploads/');
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
@@ -15,7 +15,10 @@ const storage = multer.diskStorage({
   },
 });
 
-// Multer middleware for uploading with limit of 10MB
+/**
+ * Multer instance that stores images on local disk (max 10 MB, images only).
+ * @type {import('multer').Multer}
+ */
 const upload = multer({
   storage,
   limits: {
@@ -32,7 +35,13 @@ const upload = multer({
   },
 });
 
-// Multer middleware that creates a thumbnail, reshapes the image
+/**
+ * Create a 300×300 PNG thumbnail next to a disk-uploaded file.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const createThumbnail = async (req, res, next) => {
   if (!req.file) {
     return next();
@@ -53,7 +62,10 @@ const createThumbnail = async (req, res, next) => {
   }
 };
 
-// Vercel Blob upload path; the disk-based functions above remain for comparison.
+/**
+ * Multer instance that keeps the upload in memory for Vercel Blob (max 10 MB).
+ * @type {import('multer').Multer}
+ */
 const blobUpload = multer({
   storage: multer.memoryStorage(),
   limits: {
@@ -70,7 +82,13 @@ const blobUpload = multer({
   },
 });
 
-// Image optimization for creating a thumbnail and limiting the size of the image (works identically to create Thumbnail)
+/**
+ * Optimize an in-memory upload to WebP (max 1600px) before Blob upload.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const optimizeBlobImage = async (req, res, next) => {
   if (!req.file) return next();
 
@@ -79,7 +97,7 @@ const optimizeBlobImage = async (req, res, next) => {
       limitInputPixels: 40_000_000,
     })
       .rotate()
-      .resize(1600, 1600, {fit: 'inside', withoutEnlargement: true}) // resize image size maybe???
+      .resize(1600, 1600, {fit: 'inside', withoutEnlargement: true})
       .webp({quality: 82})
       .toBuffer();
     req.file.mimetype = 'image/webp';
@@ -94,7 +112,13 @@ const optimizeBlobImage = async (req, res, next) => {
   }
 };
 
-// A middleware that uploads an image that is stored in buffer to blob server storage
+/**
+ * Upload `req.file.buffer` to Vercel Blob and set `req.blobImageUrl`.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const uploadImageToBlob = async (req, res, next) => {
   if (!req.file) return next();
 

@@ -1,7 +1,10 @@
 import mysql from 'mysql2';
 import 'dotenv/config';
 
-// Creating a pool to connect to MySQL database
+/**
+ * Shared MySQL/MariaDB connection pool (TLS enabled for cloud databases).
+ * Configured from `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`.
+ */
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT || 4000),
@@ -16,10 +19,13 @@ const pool = mysql.createPool({
   connectionLimit: 10,
 });
 
-// Creating a promise of a connection pool
+/** Promise-based pool used by models (`query` / `execute` / `getConnection`). */
 const promisePool = pool.promise();
 
-// Close the pool
+/**
+ * Close all pooled connections (useful in scripts/tests).
+ * @returns {Promise<void>}
+ */
 const closePool = async () => {
   await promisePool.end();
 };

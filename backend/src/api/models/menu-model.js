@@ -1,14 +1,42 @@
 import promisePool from '../../utils/db-connection.js';
 
 /**
+ * @typedef {object} MenuFilters
+ * @property {boolean} [availableOnly] When true, only rows with `is_available = 1`
+ * @property {string} [category] Menu category filter
+ * @property {string} [lactose_free] `"true"` to require lactose-free
+ * @property {string} [gluten_free] `"true"` to require gluten-free
+ * @property {string} [vegan] `"true"` to require vegan
+ * @property {string} [spicy] `"true"` to require spicy
+ * @property {"price_asc"|"price_desc"|"name"|string} [sort] Sort key
+ */
+
+/**
+ * @typedef {object} MenuItemInput
+ * @property {string} name
+ * @property {string|null} [name_fi]
+ * @property {string|null} [description]
+ * @property {string|null} [description_fi]
+ * @property {string} category
+ * @property {number} price
+ * @property {string|null} [image_url]
+ * @property {number|boolean} [lactose_free]
+ * @property {number|boolean} [gluten_free]
+ * @property {number|boolean} [vegan]
+ * @property {number|boolean} [spicy]
+ * @property {string|null} [contains_allergens]
+ * @property {number|boolean} [is_available]
+ */
+
+/**
  * Fetch menu items from MariaDB with optional category, dietary, and sort filters.
- * Used by Menu.jsx to list dishes and drinks.
+ * @param {MenuFilters} [filters={}]
+ * @returns {Promise<object[]>} Menu item rows
  */
 const getAllMenuItems = async (filters = {}) => {
   const conditions = [];
   const params = [];
 
-  // By default, only return dishes marked as available in the kitchen
   if (filters.availableOnly) {
     conditions.push('is_available = 1');
   }
@@ -34,7 +62,6 @@ const getAllMenuItems = async (filters = {}) => {
     sql += ` WHERE ${conditions.join(' AND ')}`;
   }
 
-  // Sort options matching the frontend LanguageContext filter dropdown
   switch (filters.sort) {
     case 'price_asc':
       sql += ' ORDER BY price ASC, id ASC';
@@ -54,7 +81,9 @@ const getAllMenuItems = async (filters = {}) => {
 };
 
 /**
- * Fetch a single dish by its primary key ID (used by SushiDetails.jsx).
+ * Fetch a single dish by primary key.
+ * @param {number} id Menu item id
+ * @returns {Promise<object|null>}
  */
 const getMenuItemById = async (id) => {
   const [rows] = await promisePool.query(
@@ -66,6 +95,7 @@ const getMenuItemById = async (id) => {
 
 /**
  * Return all distinct menu categories currently in the database.
+ * @returns {Promise<string[]>}
  */
 const getMenuCategories = async () => {
   const [rows] = await promisePool.query(
@@ -75,7 +105,9 @@ const getMenuCategories = async () => {
 };
 
 /**
- * Admin / moderator: Insert a new dish into menu_items and return the newly created row.
+ * Insert a new dish into `menu_items` and return the created row.
+ * @param {MenuItemInput} item
+ * @returns {Promise<object|null>}
  */
 const addMenuItem = async (item) => {
   const {
@@ -120,7 +152,10 @@ const addMenuItem = async (item) => {
 };
 
 /**
- * Admin / moderator: Update an existing dish by merging incoming changes with current values.
+ * Update an existing dish by merging incoming changes with current values.
+ * @param {number} id Menu item id
+ * @param {Partial<MenuItemInput>} updates Fields to overwrite
+ * @returns {Promise<object|null>} Updated row, or null if missing
  */
 const updateMenuItem = async (id, updates) => {
   const existing = await getMenuItemById(id);
@@ -156,8 +191,9 @@ const updateMenuItem = async (id, updates) => {
 };
 
 /**
- * Admin / moderator: Delete a dish by ID.
- * Note: Existing orders keep their name_snapshot and price even if a dish is deleted.
+ * Delete a dish by id. Existing orders keep `name_snapshot` and price.
+ * @param {number} id Menu item id
+ * @returns {Promise<boolean>} True when a row was deleted
  */
 const deleteMenuItem = async (id) => {
   const [result] = await promisePool.query(

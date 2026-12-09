@@ -6,10 +6,16 @@ import {
   updateOrderStatus,
 } from '../models/order-model.js';
 
-// POST /api/orders — Submit checkout from Cart.jsx (works for both guests and logged-in users)
+/**
+ * Place an order (guest or logged-in). Prices come from the DB via `createOrder`.
+ * When `optionalAuth` ran, `res.locals.user` may hold the JWT payload.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const postOrder = async (req, res, next) => {
   try {
-    // optionalAuth attaches res.locals.user if a valid JWT was provided; otherwise null (guest order)
     const userId = res.locals.user?.id ?? null;
     const {customer_name, phone, address, city, comment, items} = req.body;
 
@@ -32,7 +38,13 @@ const postOrder = async (req, res, next) => {
   }
 };
 
-// GET /api/orders — Moderator or admin: List all customer orders
+/**
+ * List all orders (moderator/admin).
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const getOrders = async (req, res, next) => {
   try {
     const orders = await getAllOrders();
@@ -42,7 +54,13 @@ const getOrders = async (req, res, next) => {
   }
 };
 
-// GET /api/orders/my — Logged-in user: View own past orders
+/**
+ * List orders for the authenticated user (`res.locals.user.id`).
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const getMyOrders = async (req, res, next) => {
   try {
     const orders = await getOrdersByUserId(res.locals.user.id);
@@ -52,7 +70,13 @@ const getMyOrders = async (req, res, next) => {
   }
 };
 
-// GET /api/orders/:id — View a single order confirmation and its items
+/**
+ * Get one order by id with line items.
+ * @param {import('express').Request} req Params: `id`
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const getSingleOrder = async (req, res, next) => {
   try {
     const order = await getOrderById(Number(req.params.id));
@@ -67,7 +91,13 @@ const getSingleOrder = async (req, res, next) => {
   }
 };
 
-// PATCH /api/orders/:id/status — Moderator or admin: Update order status
+/**
+ * Update order status (moderator/admin).
+ * @param {import('express').Request} req Params: `id`; body: `status`
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const patchOrderStatus = async (req, res, next) => {
   try {
     const updated = await updateOrderStatus(

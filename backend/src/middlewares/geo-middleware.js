@@ -4,6 +4,14 @@ import {
   geocodeAllowedAddress,
 } from '../utils/delivery-service.js';
 
+/**
+ * Validate city/address, geocode (Digitransit or Nominatim), then return OSRM ETA.
+ * Body: `city`, optional `address` / `postalCode` (at least one of the latter).
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const handleDeliveryEta = async (req, res, next) => {
   const city = String(req.body?.city || '').trim();
   const postalCode = String(req.body?.postalCode || '').trim();
