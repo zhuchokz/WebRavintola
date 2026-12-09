@@ -35,22 +35,19 @@ const App = () => (
                 <Route
                   path="/privacy"
                   element={
-                    <ComingSoonPage
-                      titleFi="Tietosuojakäytäntö"
-                      titleEn="Privacy Policy"
-                    />
+                    <ComingSoonPage titleKey="privacy" />
                   }
                 />
                 <Route
                   path="/instagram"
                   element={
-                    <ComingSoonPage titleFi="Instagram" titleEn="Instagram" />
+                    <ComingSoonPage titleKey="instagramTitle" />
                   }
                 />
                 <Route
                   path="/facebook"
                   element={
-                    <ComingSoonPage titleFi="Facebook" titleEn="Facebook" />
+                    <ComingSoonPage titleKey="facebookTitle" />
                   }
                 />
                 <Route path="/menu" element={<Menu />} />

@@ -30,16 +30,14 @@ const Cart = () => {
                         {!user && (
                             <div className="cart-guest-banner">
                                 <p className="guest-banner-text">
-                                    {isFi
-                                        ? "Tilaa jäsenenä ja saat ilmaisen toimituksen (säästät 3,50 €)!"
-                                        : "Log in or create an account to get free delivery (save 3.50 €)!"}
+                                    {t.guestDeliveryOffer}
                                 </p>
                                 <div className="guest-banner-actions">
                                     <Link to="/login" className="guest-banner-login">
-                                        {t.login || "Log In"}
+                                        {t.login}
                                     </Link>
                                     <Link to="/register" className="guest-banner-register">
-                                        {t.register || "Sign Up"}
+                                        {t.register}
                                     </Link>
                                 </div>
                             </div>
@@ -122,7 +120,7 @@ const Cart = () => {
                     <div className="cart-empty">
                         <p>{t.emptyCart}</p>
                         <Link to="/menu" className="cart-empty-btn">
-                            {t.startOrder || (isFi ? "Siirry ruokalistaan" : "Explore Menu")} →
+                            {t.exploreMenu} →
                         </Link>
                     </div>)}
             </div>

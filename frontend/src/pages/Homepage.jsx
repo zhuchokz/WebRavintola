@@ -26,12 +26,12 @@ const HomePage = () => {
                 <section className="hero-split">
                     <div className="hero-left">
                         <span className="hero-eyebrow">
-                            {t.heroEyebrow || 'EST. 2026 • THE ORIGINAL SUSHI EXPERIENCE'}
+                            {t.heroEyebrow}
                         </span>
                         <h1 className="hero-serif-title">
-                            {t.heroTitleTop || 'The First Taste'} <br />
-                            {t.heroTitleMid || 'of'} <span className="hero-italic">{t.heroTitleAccent || 'Unmatched'}</span> <br />
-                            {t.heroTitleBottom || 'Sushi'}
+                            {t.heroTitleTop} <br />
+                            {t.heroTitleMid} <span className="hero-italic">{t.heroTitleAccent}</span> <br />
+                            {t.heroTitleBottom}
                         </h1>
 
                         <div className="hero-cta-row">
@@ -41,7 +41,7 @@ const HomePage = () => {
                             <div className="hero-rating">
                                 <span className="rating-score">5.0 ★</span>
                                 <span className="rating-label">
-                                    {t.heroRatingLabel || 'Unmatched taste • Est. 2026'}
+                                    {t.heroRatingLabel}
                                 </span>
                             </div>
                         </div>
@@ -59,41 +59,35 @@ const HomePage = () => {
                 <section className="brand-strip">
                     <div className="brand-strip-story">
                         <span className="strip-label">
-                            {t.stripBadge || 'OUR STORY • SINCE 2026'}
+                            {t.stripBadge}
                         </span>
                         <h2 className="strip-title">
-                            {t.stripTitle || 'The First Boutique Sushi Kitchen in Myyrmäki'}
+                            {t.stripTitle}
                         </h2>
-                        <p className="strip-desc">
-                            {t.stripDesc ||
-                                'Founded in 2026 in Myyrmäki as the very first of its kind, SushiMania was created with a single ambition: to craft a taste you will never forget. We moved away from pre-packed supermarket boxes to bring authentic, made-to-order Japanese craftsmanship straight to your table.'}
-                        </p>
-                        <p className="strip-desc">
-                            {t.stripDesc2 ||
-                                'Every piece of hand-rolled nigiri, classic maki, signature roll, and generous sushi set is shaped the exact minute you order — using warm, delicately seasoned rice and silky fresh salmon. Pair your meal with ceremonial-grade Japanese matcha, fragrant green tea, or chilled craft kombucha for a complete experience.'}
-                        </p>
+                        <p className="strip-desc">{t.stripDesc}</p>
+                        <p className="strip-desc">{t.stripDesc2}</p>
                     </div>
 
                     <div className="brand-strip-pillars">
                         <div className="pillar-item">
                             <span className="pillar-num">01</span>
                             <div className="pillar-text">
-                                <h3>{t.pillar1Title || 'Rolled to Order'}</h3>
-                                <p>{t.pillar1Desc || 'Never pre-packed — every roll and nigiri is shaped the minute you place your order.'}</p>
+                                <h3>{t.pillar1Title}</h3>
+                                <p>{t.pillar1Desc}</p>
                             </div>
                         </div>
                         <div className="pillar-item">
                             <span className="pillar-num">02</span>
                             <div className="pillar-text">
-                                <h3>{t.pillar2Title || 'First in 2026'}</h3>
-                                <p>{t.pillar2Desc || 'Myyrmäki’s original sushi pioneer, setting a new standard for unforgettable flavor.'}</p>
+                                <h3>{t.pillar2Title}</h3>
+                                <p>{t.pillar2Desc}</p>
                             </div>
                         </div>
                         <div className="pillar-item">
                             <span className="pillar-num">03</span>
                             <div className="pillar-text">
-                                <h3>{t.pillar3Title || 'Matcha & Tea Bar'}</h3>
-                                <p>{t.pillar3Desc || 'Ceremonial Japanese matcha, roasted green tea & refreshing craft kombucha.'}</p>
+                                <h3>{t.pillar3Title}</h3>
+                                <p>{t.pillar3Desc}</p>
                             </div>
                         </div>
                     </div>
@@ -105,12 +99,12 @@ const HomePage = () => {
                             <h2>{t.openingHours}</h2>
                             <span className={`status-badge ${isOpen ? 'open' : 'closed'}`}>
                                 <span className="status-dot"></span>
-                                {isOpen ? (t.open || 'Open') : (t.closed || 'Closed')}
+                                {isOpen ? t.open : t.closed}
                             </span>
                         </div>
 
                         <p className="card-lead">
-                            {t.hoursLead || 'Myyrmäki’s #1 sushi pioneer since 2026 — rolled fresh every single day.'}
+                            {t.hoursLead}
                         </p>
 
                         <div className="hours-list">
@@ -152,8 +146,8 @@ const HomePage = () => {
                             <h2>{t.lunchSpecial}</h2>
                             <span className="status-badge deal-badge">
                                 {todayDeal.discountPercent > 0
-                                    ? `${t.days?.[todayKey] || todayKey} • -${todayDeal.discountPercent}%`
-                                    : '30€+ • -10%'}
+                                    ? `${t.days[todayKey]} • -${todayDeal.discountPercent}%`
+                                    : t.baseDealBadge}
                             </span>
 
                         </div>
@@ -164,12 +158,11 @@ const HomePage = () => {
                         </div>
 
                         <p className="special-base-note">
-                            {t.baseDiscountNote ||
-                                'Note: Special offers and discounts cannot be combined.'}
+                            {t.baseDiscountNote}
                         </p>
 
                         <Link to="/menu" className="special-action-link">
-                            {t.claimDeal || t.startOrder} →
+                            {t.claimDeal} →
                         </Link>
                     </div>
                 </section>

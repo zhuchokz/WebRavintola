@@ -4,7 +4,7 @@
   padding: 4vh 4vw 6vh;
   box-sizing: border-box;
   font-family:
-    "Noto Sans",
+    'Noto Sans',
     -apple-system,
     BlinkMacSystemFont,
     sans-serif;
@@ -20,7 +20,7 @@
 
 .contact-title {
   margin: 0;
-  font-family: "Shippori Mincho", Georgia, serif;
+  font-family: 'Shippori Mincho', Georgia, serif;
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 700;
   color: var(--text-primary);
@@ -54,7 +54,7 @@
 
 .contact-card h2 {
   margin: 0;
-  font-family: "Shippori Mincho", Georgia, serif;
+  font-family: 'Shippori Mincho', Georgia, serif;
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--text-primary);
