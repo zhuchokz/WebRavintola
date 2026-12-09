@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: api/controllers/auth-controller.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: api/controllers/auth-controller.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import jwt from 'jsonwebtoken';
+import 'dotenv/config';
+import bcrypt from 'bcrypt';
+import process from 'node:process';
+import {createUser, findUserByEmail} from '../models/user-model.js';
+
+/**
+ * Register a new customer account.
+ * @param {express.Request} req Body: `name`, `email`, `password`, optional `phone`
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
+ * @returns {Promise&lt;void>}
+ */
+const register = async (req, res, next) => {
+  try {
+    const {name, email, password, phone} = req.body;
+    const normalizedEmail = email?.trim().toLowerCase();
+
+    if (!name?.trim() || !normalizedEmail || !password) {
+      return res
+        .status(400)
+        .json({error: 'Name, email, and password are required'});
+    }
+    if (password.length &lt; 8) {
+      return res
+        .status(400)
+        .json({error: 'Password must be at least 8 characters'});
+    }
+
+    const existing = await findUserByEmail(normalizedEmail);
+    if (existing) {
+      return res.status(409).json({error: 'Email is already registered'});
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const userId = await createUser({
+      name: name.trim(),
+      email: normalizedEmail,
+      passwordHash,
+      phone: phone?.trim() || null,
+      role: 'customer',
+    });
+
+    return res.status(201).json({
+      user: {
+        id: userId,
+        name: name.trim(),
+        email: normalizedEmail,
+        phone: phone?.trim() || null,
+        role: 'customer',
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * Authenticate with email/password and issue a JWT (1 hour).
+ * @param {express.Request} req Body: `email`, `password`
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
+ * @returns {Promise&lt;void>}
+ */
+const login = async (req, res, next) => {
+  try {
+    const {email, password} = req.body;
+    const normalizedEmail = email?.trim().toLowerCase();
+
+    if (!normalizedEmail || !password) {
+      return res.status(400).json({error: 'Email and password are required'});
+    }
+
+    const user = await findUserByEmail(normalizedEmail);
+    if (!user) {
+      return res.status(401).json({error: 'Invalid email or password'});
+    }
+
+    const validPassword = await bcrypt.compare(password, user.password_hash);
+    if (!validPassword) {
+      return res.status(401).json({error: 'Invalid email or password'});
+    }
+
+    const safeUser = {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
+    };
+
+    const token = jwt.sign(
+      {id: user.id, role: user.role},
+      process.env.JWT_SECRET,
+      {
+        expiresIn: '1h',
+      }
+    );
+
+    // Issue session or cookie/token here, then return safe user fields (no password_hash)
+    return res.status(200).json({user: safeUser, token});
+  } catch (err) {
+    next(err);
+  }
+};
+
+export {register, login};
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#ALLOWED_CITIES">ALLOWED_CITIES</a></li><li><a href="global.html#SUSHIMANIA_LOCATION">SUSHIMANIA_LOCATION</a></li><li><a href="global.html#addMenuItem">addMenuItem</a></li><li><a href="global.html#allowedRoles">allowedRoles</a></li><li><a href="global.html#authenticateToken">authenticateToken</a></li><li><a href="global.html#authorizeSelfOrAdmin">authorizeSelfOrAdmin</a></li><li><a href="global.html#authorizeUserUpdate">authorizeUserUpdate</a></li><li><a href="global.html#blobUpload">blobUpload</a></li><li><a href="global.html#calculateOsrmDeliveryEta">calculateOsrmDeliveryEta</a></li><li><a href="global.html#cleanupMenuImage">cleanupMenuImage</a></li><li><a href="global.html#closePool">closePool</a></li><li><a href="global.html#createOrder">createOrder</a></li><li><a href="global.html#createThumbnail">createThumbnail</a></li><li><a href="global.html#createUser">createUser</a></li><li><a href="global.html#deleteMenuImage">deleteMenuImage</a></li><li><a href="global.html#deleteMenuItem">deleteMenuItem</a></li><li><a href="global.html#deleteUser">deleteUser</a></li><li><a href="global.html#errorHandler">errorHandler</a></li><li><a href="global.html#findUserByEmail">findUserByEmail</a></li><li><a href="global.html#findUserById">findUserById</a></li><li><a href="global.html#geocodeAllowedAddress">geocodeAllowedAddress</a></li><li><a href="global.html#getAllMenuItems">getAllMenuItems</a></li><li><a href="global.html#getAllOrders">getAllOrders</a></li><li><a href="global.html#getAllUsers">getAllUsers</a></li><li><a href="global.html#getAppliedDiscountPercent">getAppliedDiscountPercent</a></li><li><a href="global.html#getBlobToken">getBlobToken</a></li><li><a href="global.html#getCategories">getCategories</a></li><li><a href="global.html#getMenu">getMenu</a></li><li><a href="global.html#getMenuCategories">getMenuCategories</a></li><li><a href="global.html#getMenuItemById">getMenuItemById</a></li><li><a href="global.html#getMyOrders">getMyOrders</a></li><li><a href="global.html#getOrderById">getOrderById</a></li><li><a href="global.html#getOrders">getOrders</a></li><li><a href="global.html#getOrdersByUserId">getOrdersByUserId</a></li><li><a href="global.html#getSingleMenuItem">getSingleMenuItem</a></li><li><a href="global.html#getSingleOrder">getSingleOrder</a></li><li><a href="global.html#getUserById">getUserById</a></li><li><a href="global.html#handleDeliveryEta">handleDeliveryEta</a></li><li><a href="global.html#haversineCarFallback">haversineCarFallback</a></li><li><a href="global.html#isAdmin">isAdmin</a></li><li><a href="global.html#isMod">isMod</a></li><li><a href="global.html#isVercelBlobUrl">isVercelBlobUrl</a></li><li><a href="global.html#listUsers">listUsers</a></li><li><a href="global.html#login">login</a></li><li><a href="global.html#multerErrorHandler">multerErrorHandler</a></li><li><a href="global.html#notFoundHandler">notFoundHandler</a></li><li><a href="global.html#optimizeBlobImage">optimizeBlobImage</a></li><li><a href="global.html#optionalAuth">optionalAuth</a></li><li><a href="global.html#parseUserId">parseUserId</a></li><li><a href="global.html#patchOrderStatus">patchOrderStatus</a></li><li><a href="global.html#pool">pool</a></li><li><a href="global.html#postMenuItem">postMenuItem</a></li><li><a href="global.html#postOrder">postOrder</a></li><li><a href="global.html#postUser">postUser</a></li><li><a href="global.html#promisePool">promisePool</a></li><li><a href="global.html#putMenuItem">putMenuItem</a></li><li><a href="global.html#putUser">putUser</a></li><li><a href="global.html#queryOsrmDriving">queryOsrmDriving</a></li><li><a href="global.html#register">register</a></li><li><a href="global.html#removeMenuItem">removeMenuItem</a></li><li><a href="global.html#router">router</a></li><li><a href="global.html#storage">storage</a></li><li><a href="global.html#updateMenuItem">updateMenuItem</a></li><li><a href="global.html#updateOrderStatus">updateOrderStatus</a></li><li><a href="global.html#updateUser">updateUser</a></li><li><a href="global.html#upload">upload</a></li><li><a href="global.html#uploadImageToBlob">uploadImageToBlob</a></li><li><a href="global.html#uploadMenuImage">uploadMenuImage</a></li><li><a href="global.html#validationErrors">validationErrors</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 09 2026 22:20:21 GMT+0200 (Itä-Euroopan normaaliaika)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

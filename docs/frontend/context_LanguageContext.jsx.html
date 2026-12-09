@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: context/LanguageContext.jsx</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: context/LanguageContext.jsx</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import { useState } from "react";
+import { LanguageContext } from "./useLanguage.js";
+
+/**
+ * Static EN/FI UI string tables keyed by translation id.
+ * @type {{EN: object, FI: object}}
+ */
+const translations = {
+  EN: {
+    menu: "Menu",
+    cart: "Cart",
+    profile: "Profile",
+    login: "Log In",
+    logout: "Log Out",
+    welcome: "Welcome to our Sushi Mania",
+    startOrder: "Start to order",
+    openingHours: "Opening Hours",
+    monFri: "Mon - Fri: 11.00 - 21.00",
+    satSun: "Sat - Sun: 12.00 - 22.00",
+    location: "Our location",
+    address: "Address",
+    lunchSpecial: "Lunch Special",
+    specialsText: "Here Specials deals",
+    privacy: "Privacy Policy",
+    contact: "Contact",
+    contactLead: "Questions, orders and feedback — get in touch.",
+    contactPhone: "Phone",
+    contactReplyNote: "We usually reply the same day.",
+    comingSoonText: "This page is under construction.",
+    comingSoonNote: "This page will be available soon — thanks for your patience.",
+    backToHome: "Back to home",
+    instagramTitle: "Instagram",
+    facebookTitle: "Facebook",
+    guestDeliveryOffer:
+      "Log in or create an account to get free delivery (save 3.50 €)!",
+    exploreMenu: "Explore Menu",
+    baseDealBadge: "Orders over 30 € • -10%",
+    photo: "Photo",
+    cartTitle: "Cart",
+    howMany: "How many",
+    description: "Description",
+    totalCost: "Total cost",
+    deleteBtn: "Delete",
+    totalSum: "Total sum:",
+    payBtn: "Pay",
+    emptyCart: "Your cart is empty.",
+    ingredients: "Ingredients",
+    price: "Price",
+    backToMenu: "Back to Menu",
+    addToCart: "Add to Cart",
+    itemNotFound: "Sushi not found.",
+    open: "Open",
+    closed: "Closed",
+    filterAll: "All",
+    filterLactoseFree: "Lactose-free (L)",
+    filterGlutenFree: "Gluten-free (G)",
+    filterVegan: "Vegan (V)",
+    filterSpicy: "Spicy",
+    sortDefault: "Sort: Default",
+    sortPriceAsc: "Price: Low to High",
+    sortPriceDesc: "Price: High to Low",
+    sortName: "Name: A-Z",
+    noItems: "No sushi found matching your filters.",
+    orderSummary: "Order Summary",
+    subtotal: "Subtotal:",
+    discount: "Discount:",
+    vatIncluded: "VAT (14% included):",
+    delivery: "Delivery:",
+    free: "Free",
+    deliveryDetails: "Delivery Details",
+    fullName: "Full Name",
+    fullNamePlaceholder: "Your full name",
+    phone: "Phone Number",
+    phonePlaceholder: "+358 00 000 0000",
+    deliveryAddress: "Delivery Address",
+    addressPlaceholder: "Street, apartment, postal code",
+    orderComment: "Comment (optional)",
+    commentPlaceholder: "Door code, floor, allergy notes...",
+    fillRequiredFields: "Please fill in your name, phone, and address.",
+    register: "Register",
+    email: "Email",
+    emailPlaceholder: "you@example.com",
+    password: "Password",
+    passwordPlaceholder: "••••••••",
+    confirmPassword: "Confirm Password",
+    noAccount: "Don't have an account?",
+    haveAccount: "Already have an account?",
+    switchToRegister: "Register",
+    switchToLogin: "Log In",
+    passwordsMismatch: "Passwords do not match.",
+    modPanelTitle: "Moderator Panel — Orders",
+    adminPanelTitle: "Admin Panel",
+    tabMenuManage: "Menu Management",
+    tabUsersManage: "Users &amp; Roles",
+    orderId: "Order",
+    customer: "Customer",
+    items: "Items",
+    status: "Status",
+    statusNew: "New",
+    statusPreparing: "Preparing",
+    statusReady: "Ready / Delivering",
+    statusCompleted: "Completed",
+    statusCancelled: "Cancelled",
+    addNewDish: "Add New Item",
+    dishName: "Name",
+    category: "Category",
+    imageUrl: "Image URL (optional)",
+    saveBtn: "Save",
+    editBtn: "Edit",
+    cancelBtn: "Cancel",
+    role: "Role",
+    tabSpecialDeals: "Special Deals",
+    todaySpecialBadge: "Today's Deal",
+    dealTitleLabel: "Deal Title",
+    dealDescLabel: "Offer Details",
+    dealDiscountLabel: "Discount (%)",
+    dealSavedMsg: "Deal updated!",
+    days: {
+      monday: "Monday",
+      tuesday: "Tuesday",
+      wednesday: "Wednesday",
+      thursday: "Thursday",
+      friday: "Friday",
+      saturday: "Saturday",
+      sunday: "Sunday",
+    },
+    categoriesTitle: "Choose Category",
+    catSushi: "Sushi",
+    catSushiDesc:
+      "Nigiri (2 pcs), Maki (6 pcs), Rolls (8 pcs), and Sets (10–16 pcs)",
+    catDrinks: "Drinks",
+    catDrinksDesc:
+      "Green tea, Hot Matcha, Matcha Latte, Kombucha, and cold sodas",
+    personalInfo: "Personal Information",
+    saveChanges: "Save Changes",
+    profileUpdated: "Profile details updated!",
+    changePassword: "Change Password",
+    currentPassword: "Current Password",
+    newPassword: "New Password",
+    confirmNewPassword: "Confirm New Password",
+    updatePassword: "Update Password",
+    passwordMinLength: "Password must be at least 6 characters.",
+    passwordUpdated: "Password changed successfully!",
+    orderHistory: "Order History",
+    noOrders: "You have no orders yet.",
+    orderTotal: "Total:",
+    statusPickedUp: "Picked up",
+    pleaseWait: "Please wait…",
+    serverError: "Could not connect to the server.",
+    heroEyebrow: "EST. 2026 • THE ORIGINAL SUSHI EXPERIENCE",
+    heroTitleTop: "The First Taste",
+    heroTitleMid: "of",
+    heroTitleAccent: "Unmatched",
+    heroTitleBottom: "Sushi",
+    heroSubtitle:
+      "Established in 2026 in Myyrmäki — the first of its kind. Experience an unforgettable taste with hand-rolled nigiri, maki, signature rolls &amp; sets, paired with green tea, ceremonial matcha &amp; kombucha.",
+    heroRatingLabel: "Unmatched taste • Est. 2026",
+    hoursLead:
+      "Myyrmäki’s #1 sushi pioneer since 2026 — rolled fresh every single day.",
+    claimDeal: "Explore menu &amp; order",
+    footerCopyright: "© 2026 SushiMania — The Original Taste of Myyrmäki",
+    stripBadge: "OUR STORY • SINCE 2026",
+    stripTitle: "Crafted to set a new standard of flavor",
+    stripDesc:
+      "Born in 2026 as the first boutique sushi kitchen in Myyrmäki. Every roll is shaped to order with warm seasoned rice, fresh salmon, and paired with ceremonial Japanese matcha.",
+    stripDesc2:
+      "Every piece of hand-rolled nigiri, classic maki, signature roll, and generous sushi set is shaped the exact minute you order — using warm, delicately seasoned rice and silky fresh salmon. Pair your meal with ceremonial-grade Japanese matcha, fragrant green tea, or chilled craft kombucha for a complete experience.",
+    pillar1Title: "Rolled to Order",
+    pillar1Desc: "Never pre-packed — made the minute you order.",
+    pillar2Title: "First in 2026",
+    pillar2Desc: "Original recipes crafted for unforgettable taste.",
+    pillar3Title: "Matcha &amp; Tea Bar",
+    pillar3Desc: "Ceremonial matcha, green tea &amp; craft kombucha.",
+    baseDiscountNote: 'Also: -10% on orders over 30 € every day (cannot be combined with other offers).',
+
+  },
+  FI: {
+    menu: "Ruokalista",
+    cart: "Ostoskori",
+    profile: "Profiili",
+    login: "Kirjaudu sisään",
+    logout: "Kirjaudu ulos",
+    welcome: "Tervetuloa Sushi Maniaan",
+    startOrder: "Aloita tilaus",
+    openingHours: "Aukioloajat",
+    monFri: "Ma - Pe: 11.00 - 21.00",
+    satSun: "La - Su: 12.00 - 22.00",
+    location: "Sijaintimme",
+    address: "Osoite",
+    lunchSpecial: "Lounastarjous",
+    specialsText: "Päivän erikoiset tarjoukset",
+    privacy: "Tietosuojakäytäntö",
+    contact: "Yhteystiedot",
+    contactLead: "Kysymykset, tilaukset ja palaute — ota yhteyttä.",
+    contactPhone: "Puhelin",
+    contactReplyNote: "Vastaamme yleensä saman päivän aikana.",
+    comingSoonText: "Tämä sivu on työn alla.",
+    comingSoonNote: "Sivu avataan myöhemmin — kiitos kärsivällisyydestä.",
+    backToHome: "Takaisin etusivulle",
+    instagramTitle: "Instagram",
+    facebookTitle: "Facebook",
+    guestDeliveryOffer:
+      "Kirjaudu sisään tai luo tili saadaksesi ilmaisen toimituksen (säästä 3,50 €)!",
+    exploreMenu: "Siirry ruokalistaan",
+    baseDealBadge: "Yli 30 € • -10%",
+    photo: "Kuva",
+    cartTitle: "Ostoskori",
+    howMany: "Määrä",
+    description: "Kuvaus",
+    totalCost: "Yhteensä",
+    deleteBtn: "Poista",
+    totalSum: "Loppusumma:",
+    payBtn: "Maksa",
+    emptyCart: "Ostoskorisi on tyhjä.",
+    ingredients: "Ainesosat",
+    price: "Hinta",
+    backToMenu: "Takaisin ruokalistaan",
+    addToCart: "Lisää ostoskoriin",
+    itemNotFound: "Sushia ei löytynyt.",
+    open: "Avoinna",
+    closed: "Suljettu",
+    filterAll: "Kaikki",
+    filterLactoseFree: "Laktoositon (L)",
+    filterGlutenFree: "Gluteeniton (G)",
+    filterVegan: "Vegaaninen (V)",
+    filterSpicy: "Tulinen",
+    sortDefault: "Järjestä: Oletus",
+    sortPriceAsc: "Hinta: Halvin ensin",
+    sortPriceDesc: "Hinta: Kallein ensin",
+    sortName: "Nimi: A-Ö",
+    noItems: "Valituilla suodattimilla ei löytynyt tuotteita.",
+    orderSummary: "Tilauksen yhteenveto",
+    subtotal: "Välisumma:",
+    discount: "Alennus:",
+    vatIncluded: "ALV (14% sisältyy):",
+    delivery: "Toimitus:",
+    free: "Ilmainen",
+    deliveryDetails: "Toimitustiedot",
+    fullName: "Koko nimi",
+    fullNamePlaceholder: "Sinun koko nimi",
+    phone: "Puhelinnumero",
+    phonePlaceholder: "+358 00 000 0000",
+    deliveryAddress: "Toimitusosoite",
+    addressPlaceholder: "Katuosoite, asunto, postinumero",
+    orderComment: "Lisätiedot (valinnainen)",
+    commentPlaceholder: "Ovikoodi, kerros, allergiat...",
+    fillRequiredFields: "Täytä nimesi, puhelinnumerosi ja toimitusosoitteesi.",
+    register: "Rekisteröidy",
+    email: "Sähköposti",
+    emailPlaceholder: "sinä@esimerkki.fi",
+    password: "Salasana",
+    passwordPlaceholder: "••••••••",
+    confirmPassword: "Vahvista salasana",
+    noAccount: "Eikö sinulla ole tiliä?",
+    haveAccount: "Onko sinulla jo tili?",
+    switchToRegister: "Rekisteröidy",
+    switchToLogin: "Kirjaudu sisään",
+    passwordsMismatch: "Salasanat eivät täsmää.",
+    modPanelTitle: "Moderaattorin paneeli — Tilaukset",
+    adminPanelTitle: "Ylläpitäjän paneeli",
+    tabMenuManage: "Ruokalistan hallinta",
+    tabUsersManage: "Käyttäjät ja roolit",
+    orderId: "Tilaus",
+    customer: "Asiakas",
+    items: "Tuotteet",
+    status: "Tila",
+    statusNew: "Uusi",
+    statusPreparing: "Valmistetaan",
+    statusReady: "Valmis / Kuljetuksessa",
+    statusCompleted: "Toimitettu",
+    statusCancelled: "Peruttu",
+    addNewDish: "Lisää uusi tuote",
+    dishName: "Nimi",
+    category: "Kategoria",
+    imageUrl: "Kuvan URL (valinnainen)",
+    saveBtn: "Tallenna",
+    editBtn: "Muokkaa",
+    cancelBtn: "Peruuta",
+    role: "Rooli",
+    tabSpecialDeals: "Päivän tarjoukset",
+    todaySpecialBadge: "Tänään",
+    dealTitleLabel: "Tarjouksen otsikko",
+    dealDescLabel: "Tarjouksen kuvaus",
+    dealDiscountLabel: "Alennus (%)",
+    dealSavedMsg: "Tarjous päivitetty!",
+    days: {
+      monday: "Maanantai",
+      tuesday: "Tiistai",
+      wednesday: " keskiviikko",
+      thursday: "Torstai",
+      friday: "Perjantai",
+      saturday: "Lauantai",
+      sunday: "Sunnuntai",
+    },
+    categoriesTitle: "Valitse kategoria",
+    catSushi: "Sushi",
+    catSushiDesc:
+      "Nigirit (2 kpl), Makit (6 kpl), Rollit (8 kpl) ja Setit (10–16 kpl)",
+    catDrinks: "Juomat",
+    catDrinksDesc:
+      "Vihreä tee, Kuuma matcha, Matcha latte, Kombucha ja virvoitusjuomat",
+    personalInfo: "Omat tiedot",
+    saveChanges: "Tallenna muutokset",
+    profileUpdated: "Tiedot päivitetty!",
+    changePassword: "Vaihda salasana",
+    currentPassword: "Nykyinen salasana",
+    newPassword: "Uusi salasana",
+    confirmNewPassword: "Vahvista uusi salasana",
+    updatePassword: "Päivitä salasana",
+    passwordMinLength: "Salasanan on oltava vähintään 6 merkkiä.",
+    passwordUpdated: "Salasana vaihdettu!",
+    orderHistory: "Tilaushistoria",
+    noOrders: "Ei vielä tilauksia.",
+    orderTotal: "Yhteensä:",
+    statusPickedUp: "Noudettu",
+    pleaseWait: "Odota hetki…",
+    serverError: "Palvelimeen ei saatu yhteyttä.",
+    heroEyebrow: "PERUSTETTU 2026 • ENSIMMÄINEN SUSHIKOKEMUS",
+    heroTitleTop: "Ensimmäinen",
+    heroTitleMid: "ja",
+    heroTitleAccent: "uskomaton",
+    heroTitleBottom: "sushielämys",
+    heroSubtitle:
+      "Vuonna 2026 Myyrmäkeen perustettu edelläkävijä. Koe unohtumaton makuelämys: käsintehdyt nigirit, makit, rollit ja sushisetit sekä vihreä tee, aito matcha ja raikas kombucha.",
+    heroRatingLabel: "Uskomaton maku • Est. 2026",
+    hoursLead:
+      "Myyrmäen ykkössushit vuodesta 2026 — valmistettu tuoreena joka päivä.",
+    claimDeal: "Katso menu ja tilaa",
+    footerCopyright: "© 2026 SushiMania — Alkuperäinen makuelämys Myyrmäessä",
+    stripBadge: "TARINAMME • VUODESTA 2026",
+    stripTitle: "Uusi makustandardi suoraan Myyrmäessä",
+    stripDesc:
+      "Perustettu vuonna 2026 Myyrmäen ensimmäiseksi artesaani-sushikeittiöksi. Jokainen rulla valmistetaan tilauksesta tuoreesta lohesta ja tarjoillaan aidon japanilaisen matchan kanssa.",
+    stripDesc2:
+      "Jokainen käsin muotoiltu nigiri, klassinen maki, nimikkorulla ja runsas sushisetti valmistetaan juuri sillä hetkellä, kun tilaat — lämpimästä, hienostuneesti maustetusta riisistä ja suussa sulavasta tuoreesta lohesta. Viimeistele ateriasi seremoniatason japanilaisella matchalla, aromaattisella vihreällä teellä tai raikkaalla artesaani-kombuchalla.",
+    pillar1Title: "Tehty tilauksesta",
+    pillar1Desc: "Ei valmiita rasioita — rullataan heti tilauksestasi.",
+    pillar2Title: "Ensimmäinen 2026",
+    pillar2Desc: "Ainutlaatuiset reseptit ja unohtumaton maku.",
+    pillar3Title: "Matcha &amp; Teebaari",
+    pillar3Desc: "Japanilainen matcha, vihreä tee ja kombucha.",
+    baseDiscountNote: 'Lisäksi: -10% yli 30 € tilauksista joka päivä (ei voi yhdistää muihin tarjouksiin).'
+  },
+};
+
+/**
+ * Provides `lang` (`EN`|`FI`), `setLang`, and the active string map `t`.
+ * @param {object} props
+ * @param {*} props.children
+ * @returns {*} React element
+ */
+export const LanguageProvider = ({ children }) => {
+  const [lang, setLang] = useState("EN");
+  const t = translations[lang];
+
+  return (
+    &lt;LanguageContext.Provider value={{ lang, setLang, t }}>
+      {children}
+    &lt;/LanguageContext.Provider>
+  );
+};
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#API_BASE_URL">API_BASE_URL</a></li><li><a href="global.html#AuthContext">AuthContext</a></li><li><a href="global.html#AuthProvider">AuthProvider</a></li><li><a href="global.html#CartContext">CartContext</a></li><li><a href="global.html#CartProvider">CartProvider</a></li><li><a href="global.html#LanguageContext">LanguageContext</a></li><li><a href="global.html#LanguageProvider">LanguageProvider</a></li><li><a href="global.html#ProtectedRoute">ProtectedRoute</a></li><li><a href="global.html#STORAGE_KEY">STORAGE_KEY</a></li><li><a href="global.html#SpecialDealsContext">SpecialDealsContext</a></li><li><a href="global.html#SpecialDealsProvider">SpecialDealsProvider</a></li><li><a href="global.html#apiFetch">apiFetch</a></li><li><a href="global.html#apiUrl">apiUrl</a></li><li><a href="global.html#clearStoredAuth">clearStoredAuth</a></li><li><a href="global.html#getTokenExpiry">getTokenExpiry</a></li><li><a href="global.html#readSavedCart">readSavedCart</a></li><li><a href="global.html#readSession">readSession</a></li><li><a href="global.html#translations">translations</a></li><li><a href="global.html#useAuth">useAuth</a></li><li><a href="global.html#useCart">useCart</a></li><li><a href="global.html#useLanguage">useLanguage</a></li><li><a href="global.html#useSpecialDeals">useSpecialDeals</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 09 2026 22:13:35 GMT+0200 (Itä-Euroopan normaaliaika)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

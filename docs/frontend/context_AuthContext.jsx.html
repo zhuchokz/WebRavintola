@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: context/AuthContext.jsx</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: context/AuthContext.jsx</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import {useCallback, useEffect, useState} from 'react';
+import {useNavigate} from 'react-router-dom';
+import AuthContext from './auth-context.js';
+
+/**
+ * Remove stored user and JWT from `localStorage`.
+ * @returns {void}
+ */
+const clearStoredAuth = () => {
+  localStorage.removeItem('user');
+  localStorage.removeItem('token');
+};
+
+/**
+ * Read JWT `exp` as a millisecond timestamp, or `0` if invalid.
+ * @param {string} token JWT string
+ * @returns {number}
+ */
+const getTokenExpiry = (token) => {
+  try {
+    const encodedPayload = token.split('.')[1];
+    if (!encodedPayload) return 0;
+
+    const base64 = encodedPayload.replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(
+      atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='))
+    );
+
+    return typeof payload.exp === 'number' ? payload.exp * 1000 : 0;
+  } catch {
+    return 0;
+  }
+};
+
+/**
+ * Restore session from `localStorage`, clearing auth if the JWT is missing or expired.
+ * @returns {{user: object|null, token: string|null, expired: boolean}}
+ */
+const readSession = () => {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    clearStoredAuth();
+    return {user: null, token: null, expired: false};
+  }
+
+  if (getTokenExpiry(token) &lt;= Date.now()) {
+    clearStoredAuth();
+    return {user: null, token: null, expired: true};
+  }
+
+  try {
+    const user = JSON.parse(localStorage.getItem('user')) || null;
+    if (!user) {
+      clearStoredAuth();
+      return {user: null, token: null, expired: false};
+    }
+
+    return {user, token, expired: false};
+  } catch {
+    clearStoredAuth();
+    return {user: null, token: null, expired: false};
+  }
+};
+
+/**
+ * Provides auth state (`user`, `token`, `login`, `logout`, `sessionExpired`).
+ * Schedules logout when the JWT expires and redirects home on expiry.
+ * @param {object} props
+ * @param {*} props.children
+ * @returns {*} React element
+ */
+const AuthProvider = ({children}) => {
+  const navigate = useNavigate();
+  const [session, setSession] = useState(readSession);
+  const {user, token, expired} = session;
+
+  /**
+   * Persist a logged-in user and JWT.
+   * @param {object} nextUser Safe user object from the API
+   * @param {string} nextToken JWT
+   * @returns {void}
+   */
+  const login = useCallback((nextUser, nextToken) => {
+    localStorage.setItem('user', JSON.stringify(nextUser));
+    localStorage.setItem('token', nextToken);
+    setSession({user: nextUser, token: nextToken, expired: false});
+  }, []);
+
+  /**
+   * Clear the session. When `sessionExpired` is true, navigate home.
+   * @param {boolean} [sessionExpired=false]
+   * @returns {void}
+   */
+  const logout = useCallback((sessionExpired = false) => {
+    clearStoredAuth();
+    setSession({user: null, token: null, expired: sessionExpired});
+    if (sessionExpired) navigate('/', {replace: true});
+  }, [navigate]);
+
+  useEffect(() => {
+    if (expired) navigate('/', {replace: true});
+  }, [expired, navigate]);
+
+  useEffect(() => {
+    if (!token) return undefined;
+
+    const expiresAt = getTokenExpiry(token);
+    const timeoutId = window.setTimeout(
+      () => logout(true),
+      Math.max(0, expiresAt - Date.now())
+    );
+    const checkExpiry = () => {
+      if (Date.now() >= expiresAt) logout(true);
+    };
+
+    document.addEventListener('visibilitychange', checkExpiry);
+    return () => {
+      window.clearTimeout(timeoutId);
+      document.removeEventListener('visibilitychange', checkExpiry);
+    };
+  }, [token, logout]);
+
+  return (
+    &lt;AuthContext.Provider
+      value={{user, token, login, logout, sessionExpired: expired}}
+    >
+      {children}
+    &lt;/AuthContext.Provider>
+  );
+};
+
+export {AuthProvider};
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#API_BASE_URL">API_BASE_URL</a></li><li><a href="global.html#AuthContext">AuthContext</a></li><li><a href="global.html#AuthProvider">AuthProvider</a></li><li><a href="global.html#CartContext">CartContext</a></li><li><a href="global.html#CartProvider">CartProvider</a></li><li><a href="global.html#LanguageContext">LanguageContext</a></li><li><a href="global.html#LanguageProvider">LanguageProvider</a></li><li><a href="global.html#ProtectedRoute">ProtectedRoute</a></li><li><a href="global.html#STORAGE_KEY">STORAGE_KEY</a></li><li><a href="global.html#SpecialDealsContext">SpecialDealsContext</a></li><li><a href="global.html#SpecialDealsProvider">SpecialDealsProvider</a></li><li><a href="global.html#apiFetch">apiFetch</a></li><li><a href="global.html#apiUrl">apiUrl</a></li><li><a href="global.html#clearStoredAuth">clearStoredAuth</a></li><li><a href="global.html#getTokenExpiry">getTokenExpiry</a></li><li><a href="global.html#readSavedCart">readSavedCart</a></li><li><a href="global.html#readSession">readSession</a></li><li><a href="global.html#translations">translations</a></li><li><a href="global.html#useAuth">useAuth</a></li><li><a href="global.html#useCart">useCart</a></li><li><a href="global.html#useLanguage">useLanguage</a></li><li><a href="global.html#useSpecialDeals">useSpecialDeals</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 09 2026 22:13:35 GMT+0200 (Itä-Euroopan normaaliaika)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

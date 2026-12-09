@@ -1,0 +1,76 @@
+{
+    "holidays": {
+        "02-14": {
+            "id": "valentines",
+            "title_en": "Valentine's Day Special",
+            "title_fi": "Ystävänpäivän tarjous",
+            "description_en": "-20% on your entire order",
+            "description_fi": "-20% koko tilauksesta",
+            "discountPercent": 20
+        },
+        "05-01": {
+            "id": "vappu",
+            "title_en": "Vappu Celebration Deal",
+            "title_fi": "Vappupäivän juhlatarjous",
+            "description_en": "-20% on your entire order",
+            "description_fi": "-20% koko tilauksesta",
+            "discountPercent": 20
+        },
+        "10-31": {
+            "id": "halloween",
+            "title_en": "Halloween Spooky Feast",
+            "title_fi": "Halloweenin hurja tarjous",
+            "description_en": "-25% on your entire order",
+            "description_fi": "-25% koko tilauksesta",
+            "discountPercent": 25
+        },
+        "12-06": {
+            "id": "independence_day",
+            "title_en": "Finland Independence Day",
+            "title_fi": "Itsenäisyyspäivän tarjous",
+            "description_en": "-20% on your entire order",
+            "description_fi": "-20% koko tilauksesta",
+            "discountPercent": 20
+        },
+        "12-24": {
+            "id": "christmas_eve",
+            "title_en": "Christmas Eve Gift",
+            "title_fi": "Jouluaaton lahjatarjous",
+            "description_en": "-25% on your entire festive order",
+            "description_fi": "-25% koko joulutilauksesta",
+            "discountPercent": 25
+        },
+        "12-25": {
+            "id": "christmas_day",
+            "title_en": "Merry Christmas Special",
+            "title_fi": "Joulupäivän erikoistarjous",
+            "description_en": "-25% on your entire festive order",
+            "description_fi": "-25% koko tilauksesta",
+            "discountPercent": 25
+        },
+        "12-31": {
+            "id": "new_year",
+            "title_en": "New Year's Eve Party",
+            "title_fi": "Uudenvuodenaaton juhlatarjous",
+            "description_en": "-20% on your entire order",
+            "description_fi": "-20% koko tilauksesta",
+            "discountPercent": 20
+        }
+    },
+    "wednesday": {
+        "id": "wednesday_special",
+        "title_en": "Wednesday All-Menu Deal",
+        "title_fi": "Keskiviikon koko menun tarjous",
+        "description_en": "-15% on everything every Wednesday!",
+        "description_fi": "-15% kaikesta joka keskiviikko!",
+        "discountPercent": 15
+    },
+    "default": {
+        "id": "over_30_deal",
+        "title_en": "10% Off Orders Over 30 €",
+        "title_fi": "10% alennus yli 30 € tilauksista",
+        "description_en": "Enjoy -10% automatically on any order over 30 €. Every Wednesday -15% on everything!",
+        "description_fi": "Saat automaattisesti -10% yli 30 € tilauksista. Joka keskiviikko -15% kaikesta!",
+        "discountPercent": 0
+    }
+}

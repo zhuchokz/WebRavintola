@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: api/controllers/user-controller.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: api/controllers/user-controller.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import bcrypt from 'bcrypt';
+import {
+  createUser,
+  deleteUser as removeUser,
+  findUserByEmail,
+  findUserById,
+  listUsers,
+  updateUser,
+} from '../models/user-model.js';
+
+/** @type {Set&lt;string>} */
+const allowedRoles = new Set(['customer', 'moderator', 'admin']);
+
+/**
+ * Parse a positive integer user id from a route param.
+ * @param {unknown} value
+ * @returns {number|null}
+ */
+const parseUserId = (value) => {
+  const id = Number(value);
+  return Number.isInteger(id) &amp;&amp; id > 0 ? id : null;
+};
+
+/**
+ * List all users (admin).
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @returns {Promise&lt;void>}
+ * @throws {Error} Database errors are rethrown for the error middleware
+ */
+const getAllUsers = async (req, res) => {
+  try {
+    const users = await listUsers();
+    res.json(users);
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * Get a user by id (self or admin).
+ * @param {express.Request} req Params: `id`
+ * @param {express.Response} res
+ * @returns {Promise&lt;void>}
+ * @throws {Error} 400 invalid id, 404 not found
+ */
+const getUserById = async (req, res) => {
+  try {
+    const id = parseUserId(req.params.id);
+    if (id === null) {
+      const error = new Error('User ID must be a positive integer');
+      error.status = 400;
+      throw error;
+    }
+
+    const user = await findUserById(id);
+    if (!user) {
+      const error = new Error('User not found');
+      error.status = 404;
+      throw error;
+    }
+    res.json(user);
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * Create a user with an optional role (admin). Defaults to `customer`.
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @returns {Promise&lt;void>}
+ * @throws {Error} 400 validation, 409 email taken
+ */
+const postUser = async (req, res) => {
+  try {
+    const {name, email, password, phone, role = 'customer'} = req.body || {};
+    if (
+      typeof name !== 'string' ||
+      typeof email !== 'string' ||
+      typeof password !== 'string' ||
+      (phone !== undefined &amp;&amp; phone !== null &amp;&amp; typeof phone !== 'string')
+    ) {
+      const error = new Error('Invalid user data');
+      error.status = 400;
+      throw error;
+    }
+
+    const normalizedEmail = email?.trim().toLowerCase();
+
+    if (!name?.trim() || !normalizedEmail || !password) {
+      const error = new Error('Name, email, and password are required');
+      error.status = 400;
+      throw error;
+    }
+
+    if (password.length &lt; 8) {
+      const error = new Error('Password must be at least 8 characters');
+      error.status = 400;
+      throw error;
+    }
+
+    if (!allowedRoles.has(role)) {
+      const error = new Error('Role must be customer, moderator or admin');
+      error.status = 400;
+      throw error;
+    }
+
+    const existing = await findUserByEmail(normalizedEmail);
+    if (existing) {
+      const error = new Error('Email is already registered');
+      error.status = 409;
+      throw error;
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const id = await createUser({
+      name: name.trim(),
+      email: normalizedEmail,
+      passwordHash,
+      phone: phone?.trim() || null,
+      role,
+    });
+
+    res.status(201).json({user: await findUserById(id)});
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * Update user fields. Role changes are expected to be gated by middleware.
+ * @param {express.Request} req Params: `id`
+ * @param {express.Response} res
+ * @returns {Promise&lt;void>}
+ * @throws {Error} 400/404/409 depending on input
+ */
+const putUser = async (req, res) => {
+  try {
+    const id = parseUserId(req.params.id);
+    if (id === null) {
+      const error = new Error('User ID must be a positive integer');
+      error.status = 400;
+      throw error;
+    }
+
+    const currentUser = await findUserById(id);
+    if (!currentUser) {
+      const error = new Error('User not found');
+      error.status = 404;
+      throw error;
+    }
+
+    const body = req.body || {};
+    const updates = {};
+
+    if (body.name !== undefined) {
+      if (typeof body.name !== 'string' || !body.name.trim()) {
+        const error = new Error('Name cannot be empty');
+        error.status = 400;
+        throw error;
+      }
+      updates.name = body.name.trim();
+    }
+
+    if (body.email !== undefined) {
+      if (typeof body.email !== 'string' || !body.email.trim()) {
+        const error = new Error('Email cannot be empty');
+        error.status = 400;
+        throw error;
+      }
+      updates.email = body.email.trim().toLowerCase();
+      const existing = await findUserByEmail(updates.email);
+      if (existing &amp;&amp; existing.id !== id) {
+        const error = new Error('Email is already registered');
+        error.status = 409;
+        throw error;
+      }
+    }
+
+    if (body.phone !== undefined) {
+      if (body.phone !== null &amp;&amp; typeof body.phone !== 'string') {
+        const error = new Error('Phone must be a string or null');
+        error.status = 400;
+        throw error;
+      }
+      updates.phone = body.phone?.trim() || null;
+    }
+
+    if (body.role !== undefined) {
+      if (!allowedRoles.has(body.role)) {
+        const error = new Error('Role must be customer, moderator, or admin');
+        error.status = 400;
+        throw error;
+      }
+      updates.role = body.role;
+    }
+
+    if (body.password !== undefined) {
+      if (typeof body.password !== 'string' || body.password.length &lt; 8) {
+        const error = new Error('Password must be at least 8 characters');
+        error.status = 400;
+        throw error;
+      }
+      updates.passwordHash = await bcrypt.hash(body.password, 10);
+    }
+
+    if (Object.keys(updates).length === 0) {
+      const error = new Error('At least one user field must be provided');
+      error.status = 400;
+      throw error;
+    }
+
+    const user = await updateUser(id, updates);
+    if (!user) {
+      const error = new Error('User not found');
+      error.status = 404;
+      throw error;
+    }
+    res.json({user});
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * Delete a user by id (admin).
+ * @param {express.Request} req Params: `id`
+ * @param {express.Response} res
+ * @returns {Promise&lt;void>}
+ * @throws {Error} 400 invalid id, 404 not found
+ */
+const deleteUser = async (req, res) => {
+  try {
+    const id = parseUserId(req.params.id);
+    if (id === null) {
+      const error = new Error('User ID must be a positive integer');
+      error.status = 400;
+      throw error;
+    }
+
+    const deleted = await removeUser(id);
+    if (!deleted) {
+      const error = new Error('User not found');
+      error.status = 404;
+      throw error;
+    }
+    res.json({message: 'User deleted'});
+  } catch (error) {
+    throw error;
+  }
+};
+
+export {getAllUsers, getUserById, postUser, putUser, deleteUser};
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#ALLOWED_CITIES">ALLOWED_CITIES</a></li><li><a href="global.html#SUSHIMANIA_LOCATION">SUSHIMANIA_LOCATION</a></li><li><a href="global.html#addMenuItem">addMenuItem</a></li><li><a href="global.html#allowedRoles">allowedRoles</a></li><li><a href="global.html#authenticateToken">authenticateToken</a></li><li><a href="global.html#authorizeSelfOrAdmin">authorizeSelfOrAdmin</a></li><li><a href="global.html#authorizeUserUpdate">authorizeUserUpdate</a></li><li><a href="global.html#blobUpload">blobUpload</a></li><li><a href="global.html#calculateOsrmDeliveryEta">calculateOsrmDeliveryEta</a></li><li><a href="global.html#cleanupMenuImage">cleanupMenuImage</a></li><li><a href="global.html#closePool">closePool</a></li><li><a href="global.html#createOrder">createOrder</a></li><li><a href="global.html#createThumbnail">createThumbnail</a></li><li><a href="global.html#createUser">createUser</a></li><li><a href="global.html#deleteMenuImage">deleteMenuImage</a></li><li><a href="global.html#deleteMenuItem">deleteMenuItem</a></li><li><a href="global.html#deleteUser">deleteUser</a></li><li><a href="global.html#errorHandler">errorHandler</a></li><li><a href="global.html#findUserByEmail">findUserByEmail</a></li><li><a href="global.html#findUserById">findUserById</a></li><li><a href="global.html#geocodeAllowedAddress">geocodeAllowedAddress</a></li><li><a href="global.html#getAllMenuItems">getAllMenuItems</a></li><li><a href="global.html#getAllOrders">getAllOrders</a></li><li><a href="global.html#getAllUsers">getAllUsers</a></li><li><a href="global.html#getAppliedDiscountPercent">getAppliedDiscountPercent</a></li><li><a href="global.html#getBlobToken">getBlobToken</a></li><li><a href="global.html#getCategories">getCategories</a></li><li><a href="global.html#getMenu">getMenu</a></li><li><a href="global.html#getMenuCategories">getMenuCategories</a></li><li><a href="global.html#getMenuItemById">getMenuItemById</a></li><li><a href="global.html#getMyOrders">getMyOrders</a></li><li><a href="global.html#getOrderById">getOrderById</a></li><li><a href="global.html#getOrders">getOrders</a></li><li><a href="global.html#getOrdersByUserId">getOrdersByUserId</a></li><li><a href="global.html#getSingleMenuItem">getSingleMenuItem</a></li><li><a href="global.html#getSingleOrder">getSingleOrder</a></li><li><a href="global.html#getUserById">getUserById</a></li><li><a href="global.html#handleDeliveryEta">handleDeliveryEta</a></li><li><a href="global.html#haversineCarFallback">haversineCarFallback</a></li><li><a href="global.html#isAdmin">isAdmin</a></li><li><a href="global.html#isMod">isMod</a></li><li><a href="global.html#isVercelBlobUrl">isVercelBlobUrl</a></li><li><a href="global.html#listUsers">listUsers</a></li><li><a href="global.html#login">login</a></li><li><a href="global.html#multerErrorHandler">multerErrorHandler</a></li><li><a href="global.html#notFoundHandler">notFoundHandler</a></li><li><a href="global.html#optimizeBlobImage">optimizeBlobImage</a></li><li><a href="global.html#optionalAuth">optionalAuth</a></li><li><a href="global.html#parseUserId">parseUserId</a></li><li><a href="global.html#patchOrderStatus">patchOrderStatus</a></li><li><a href="global.html#pool">pool</a></li><li><a href="global.html#postMenuItem">postMenuItem</a></li><li><a href="global.html#postOrder">postOrder</a></li><li><a href="global.html#postUser">postUser</a></li><li><a href="global.html#promisePool">promisePool</a></li><li><a href="global.html#putMenuItem">putMenuItem</a></li><li><a href="global.html#putUser">putUser</a></li><li><a href="global.html#queryOsrmDriving">queryOsrmDriving</a></li><li><a href="global.html#register">register</a></li><li><a href="global.html#removeMenuItem">removeMenuItem</a></li><li><a href="global.html#router">router</a></li><li><a href="global.html#storage">storage</a></li><li><a href="global.html#updateMenuItem">updateMenuItem</a></li><li><a href="global.html#updateOrderStatus">updateOrderStatus</a></li><li><a href="global.html#updateUser">updateUser</a></li><li><a href="global.html#upload">upload</a></li><li><a href="global.html#uploadImageToBlob">uploadImageToBlob</a></li><li><a href="global.html#uploadMenuImage">uploadMenuImage</a></li><li><a href="global.html#validationErrors">validationErrors</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 09 2026 22:20:21 GMT+0200 (Itä-Euroopan normaaliaika)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

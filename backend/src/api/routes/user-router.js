@@ -17,7 +17,33 @@ import {validationErrors} from '../../middlewares/error-handlers.js';
 
 const userRouter = express.Router();
 
-// User router: default checkpoint with 'GET all users', 'POST a new user' endpoints
+/**
+ * @api {get} /api/users List users
+ * @apiName GetUsers
+ * @apiGroup Users
+ * @apiUse BearerAuth
+ * @apiPermission admin
+ * @apiSuccess {Object[]} users All users (no password hashes)
+ * @apiUse UnauthorizedError
+ * @apiUse ForbiddenError
+ */
+/**
+ * @api {post} /api/users Create user
+ * @apiName PostUser
+ * @apiGroup Users
+ * @apiUse BearerAuth
+ * @apiPermission admin
+ * @apiBody {String{1..100}} name Display name
+ * @apiBody {String} email Valid email
+ * @apiBody {String{8..}} password Plain password (min 8 chars)
+ * @apiBody {String{..30}} [phone] Optional phone
+ * @apiBody {String="customer","moderator","admin"} [role=customer] Role
+ * @apiSuccess (201) {Object} user Created user
+ * @apiUse ValidationError
+ * @apiUse UnauthorizedError
+ * @apiUse ForbiddenError
+ * @apiError (409) {Object} Conflict Email already registered
+ */
 userRouter
   .route('/')
   .get(authenticateToken, isAdmin, getAllUsers)
@@ -37,7 +63,58 @@ userRouter
     postUser
   );
 
-// User router: 'by id' checkpoint with 'GET by id', 'PUT into user by id', 'DELETE a user by id endpoints'
+/**
+ * @api {get} /api/users/:id Get user by id
+ * @apiName GetUser
+ * @apiGroup Users
+ * @apiUse BearerAuth
+ * @apiPermission selfOrAdmin
+ * @apiParam {Number} id Positive user id
+ * @apiSuccess {Object} user User profile (no password hash)
+ * @apiUse ValidationError
+ * @apiUse UnauthorizedError
+ * @apiUse ForbiddenError
+ * @apiUse NotFoundError
+ */
+/**
+ * @api {put} /api/users/:id Update user
+ * @apiName PutUser
+ * @apiGroup Users
+ * @apiUse BearerAuth
+ * @apiPermission selfOrAdmin
+ * @apiDescription Self can update name, email, password, and phone.
+ * Only an admin can change `role`.
+ * @apiParam {Number} id Positive user id
+ * @apiBody {String{1..100}} [name] Display name
+ * @apiBody {String} [email] Valid email
+ * @apiBody {String{8..}} [password] New password (min 8 chars)
+ * @apiBody {String{..30}} [phone] Phone (or null)
+ * @apiBody {String="customer","moderator","admin"} [role] Admin only
+ * @apiSuccess {Object} user Updated user
+ * @apiUse ValidationError
+ * @apiUse UnauthorizedError
+ * @apiUse ForbiddenError
+ * @apiUse NotFoundError
+ * @apiError (409) {Object} Conflict Email already registered
+ */
+/**
+ * @api {delete} /api/users/:id Delete user
+ * @apiName DeleteUser
+ * @apiGroup Users
+ * @apiUse BearerAuth
+ * @apiPermission admin
+ * @apiParam {Number} id Positive user id
+ * @apiSuccess {String} message Confirmation
+ * @apiSuccessExample {json} Success:
+ *     HTTP/1.1 200 OK
+ *     {
+ *       "message": "User deleted"
+ *     }
+ * @apiUse ValidationError
+ * @apiUse UnauthorizedError
+ * @apiUse ForbiddenError
+ * @apiUse NotFoundError
+ */
 userRouter
   .route('/:id')
   .get(

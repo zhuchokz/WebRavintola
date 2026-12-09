@@ -7,9 +7,10 @@ export default defineConfig({
 
   server: {
     proxy: {
-      '/api': 'http://localhost:5000',
-      '/img': 'http://localhost:5000',
-      '/uploads': 'http://localhost:5000',
+      '/api':
+        'https://sushimania-d5eye3bcg4ewaca2.denmarkeast-01.azurewebsites.net/',
+      '/img': 'https://sushimania-seven.vercel.app/',
+      '/uploads': 'https://sushimania-seven.vercel.app/',
     },
   },
 });

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: api/models/menu-model.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: api/models/menu-model.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import promisePool from '../../utils/db-connection.js';
+
+/**
+ * @typedef {object} MenuFilters
+ * @property {boolean} [availableOnly] When true, only rows with `is_available = 1`
+ * @property {string} [category] Menu category filter
+ * @property {string} [lactose_free] `"true"` to require lactose-free
+ * @property {string} [gluten_free] `"true"` to require gluten-free
+ * @property {string} [vegan] `"true"` to require vegan
+ * @property {string} [spicy] `"true"` to require spicy
+ * @property {"price_asc"|"price_desc"|"name"|string} [sort] Sort key
+ */
+
+/**
+ * @typedef {object} MenuItemInput
+ * @property {string} name
+ * @property {string|null} [name_fi]
+ * @property {string|null} [description]
+ * @property {string|null} [description_fi]
+ * @property {string} category
+ * @property {number} price
+ * @property {string|null} [image_url]
+ * @property {number|boolean} [lactose_free]
+ * @property {number|boolean} [gluten_free]
+ * @property {number|boolean} [vegan]
+ * @property {number|boolean} [spicy]
+ * @property {string|null} [contains_allergens]
+ * @property {number|boolean} [is_available]
+ */
+
+/**
+ * Fetch menu items from MariaDB with optional category, dietary, and sort filters.
+ * @param {MenuFilters} [filters={}]
+ * @returns {Promise&lt;object[]>} Menu item rows
+ */
+const getAllMenuItems = async (filters = {}) => {
+  const conditions = [];
+  const params = [];
+
+  if (filters.availableOnly) {
+    conditions.push('is_available = 1');
+  }
+  if (filters.category) {
+    conditions.push('category = ?');
+    params.push(filters.category);
+  }
+  if (filters.lactose_free === 'true') {
+    conditions.push('lactose_free = 1');
+  }
+  if (filters.gluten_free === 'true') {
+    conditions.push('gluten_free = 1');
+  }
+  if (filters.vegan === 'true') {
+    conditions.push('vegan = 1');
+  }
+  if (filters.spicy === 'true') {
+    conditions.push('spicy = 1');
+  }
+
+  let sql = 'SELECT * FROM menu_items';
+  if (conditions.length > 0) {
+    sql += ` WHERE ${conditions.join(' AND ')}`;
+  }
+
+  switch (filters.sort) {
+    case 'price_asc':
+      sql += ' ORDER BY price ASC, id ASC';
+      break;
+    case 'price_desc':
+      sql += ' ORDER BY price DESC, id ASC';
+      break;
+    case 'name':
+      sql += ' ORDER BY name ASC';
+      break;
+    default:
+      sql += ' ORDER BY category ASC, id ASC';
+  }
+
+  const [rows] = await promisePool.query(sql, params);
+  return rows;
+};
+
+/**
+ * Fetch a single dish by primary key.
+ * @param {number} id Menu item id
+ * @returns {Promise&lt;object|null>}
+ */
+const getMenuItemById = async (id) => {
+  const [rows] = await promisePool.query(
+    'SELECT * FROM menu_items WHERE id = ?',
+    [id]
+  );
+  return rows[0] || null;
+};
+
+/**
+ * Return all distinct menu categories currently in the database.
+ * @returns {Promise&lt;string[]>}
+ */
+const getMenuCategories = async () => {
+  const [rows] = await promisePool.query(
+    'SELECT DISTINCT category FROM menu_items ORDER BY category'
+  );
+  return rows.map((row) => row.category);
+};
+
+/**
+ * Insert a new dish into `menu_items` and return the created row.
+ * @param {MenuItemInput} item
+ * @returns {Promise&lt;object|null>}
+ */
+const addMenuItem = async (item) => {
+  const {
+    name,
+    name_fi = null,
+    description = null,
+    description_fi = null,
+    category,
+    price,
+    image_url = null,
+    lactose_free = 0,
+    gluten_free = 0,
+    vegan = 0,
+    spicy = 0,
+    contains_allergens = null,
+    is_available = 1,
+  } = item;
+
+  const [result] = await promisePool.query(
+    `INSERT INTO menu_items 
+     (name, name_fi, description, description_fi, category, price, image_url, 
+      lactose_free, gluten_free, vegan, spicy, contains_allergens, is_available)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      name,
+      name_fi,
+      description,
+      description_fi,
+      category,
+      price,
+      image_url,
+      lactose_free ? 1 : 0,
+      gluten_free ? 1 : 0,
+      vegan ? 1 : 0,
+      spicy ? 1 : 0,
+      contains_allergens,
+      is_available ? 1 : 0,
+    ]
+  );
+
+  return getMenuItemById(result.insertId);
+};
+
+/**
+ * Update an existing dish by merging incoming changes with current values.
+ * @param {number} id Menu item id
+ * @param {Partial&lt;MenuItemInput>} updates Fields to overwrite
+ * @returns {Promise&lt;object|null>} Updated row, or null if missing
+ */
+const updateMenuItem = async (id, updates) => {
+  const existing = await getMenuItemById(id);
+  if (!existing) return null;
+
+  const merged = {...existing, ...updates};
+  await promisePool.query(
+    `UPDATE menu_items SET
+       name = ?, name_fi = ?, description = ?, description_fi = ?,
+       category = ?, price = ?, image_url = ?,
+       lactose_free = ?, gluten_free = ?, vegan = ?, spicy = ?,
+       contains_allergens = ?, is_available = ?
+     WHERE id = ?`,
+    [
+      merged.name,
+      merged.name_fi,
+      merged.description,
+      merged.description_fi,
+      merged.category,
+      merged.price,
+      merged.image_url,
+      merged.lactose_free ? 1 : 0,
+      merged.gluten_free ? 1 : 0,
+      merged.vegan ? 1 : 0,
+      merged.spicy ? 1 : 0,
+      merged.contains_allergens,
+      merged.is_available ? 1 : 0,
+      id,
+    ]
+  );
+
+  return getMenuItemById(id);
+};
+
+/**
+ * Delete a dish by id. Existing orders keep `name_snapshot` and price.
+ * @param {number} id Menu item id
+ * @returns {Promise&lt;boolean>} True when a row was deleted
+ */
+const deleteMenuItem = async (id) => {
+  const [result] = await promisePool.query(
+    'DELETE FROM menu_items WHERE id = ?',
+    [id]
+  );
+  return result.affectedRows > 0;
+};
+
+export {
+  getAllMenuItems,
+  getMenuItemById,
+  getMenuCategories,
+  addMenuItem,
+  updateMenuItem,
+  deleteMenuItem,
+};
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#ALLOWED_CITIES">ALLOWED_CITIES</a></li><li><a href="global.html#SUSHIMANIA_LOCATION">SUSHIMANIA_LOCATION</a></li><li><a href="global.html#addMenuItem">addMenuItem</a></li><li><a href="global.html#allowedRoles">allowedRoles</a></li><li><a href="global.html#authenticateToken">authenticateToken</a></li><li><a href="global.html#authorizeSelfOrAdmin">authorizeSelfOrAdmin</a></li><li><a href="global.html#authorizeUserUpdate">authorizeUserUpdate</a></li><li><a href="global.html#blobUpload">blobUpload</a></li><li><a href="global.html#calculateOsrmDeliveryEta">calculateOsrmDeliveryEta</a></li><li><a href="global.html#cleanupMenuImage">cleanupMenuImage</a></li><li><a href="global.html#closePool">closePool</a></li><li><a href="global.html#createOrder">createOrder</a></li><li><a href="global.html#createThumbnail">createThumbnail</a></li><li><a href="global.html#createUser">createUser</a></li><li><a href="global.html#deleteMenuImage">deleteMenuImage</a></li><li><a href="global.html#deleteMenuItem">deleteMenuItem</a></li><li><a href="global.html#deleteUser">deleteUser</a></li><li><a href="global.html#errorHandler">errorHandler</a></li><li><a href="global.html#findUserByEmail">findUserByEmail</a></li><li><a href="global.html#findUserById">findUserById</a></li><li><a href="global.html#geocodeAllowedAddress">geocodeAllowedAddress</a></li><li><a href="global.html#getAllMenuItems">getAllMenuItems</a></li><li><a href="global.html#getAllOrders">getAllOrders</a></li><li><a href="global.html#getAllUsers">getAllUsers</a></li><li><a href="global.html#getAppliedDiscountPercent">getAppliedDiscountPercent</a></li><li><a href="global.html#getBlobToken">getBlobToken</a></li><li><a href="global.html#getCategories">getCategories</a></li><li><a href="global.html#getMenu">getMenu</a></li><li><a href="global.html#getMenuCategories">getMenuCategories</a></li><li><a href="global.html#getMenuItemById">getMenuItemById</a></li><li><a href="global.html#getMyOrders">getMyOrders</a></li><li><a href="global.html#getOrderById">getOrderById</a></li><li><a href="global.html#getOrders">getOrders</a></li><li><a href="global.html#getOrdersByUserId">getOrdersByUserId</a></li><li><a href="global.html#getSingleMenuItem">getSingleMenuItem</a></li><li><a href="global.html#getSingleOrder">getSingleOrder</a></li><li><a href="global.html#getUserById">getUserById</a></li><li><a href="global.html#handleDeliveryEta">handleDeliveryEta</a></li><li><a href="global.html#haversineCarFallback">haversineCarFallback</a></li><li><a href="global.html#isAdmin">isAdmin</a></li><li><a href="global.html#isMod">isMod</a></li><li><a href="global.html#isVercelBlobUrl">isVercelBlobUrl</a></li><li><a href="global.html#listUsers">listUsers</a></li><li><a href="global.html#login">login</a></li><li><a href="global.html#multerErrorHandler">multerErrorHandler</a></li><li><a href="global.html#notFoundHandler">notFoundHandler</a></li><li><a href="global.html#optimizeBlobImage">optimizeBlobImage</a></li><li><a href="global.html#optionalAuth">optionalAuth</a></li><li><a href="global.html#parseUserId">parseUserId</a></li><li><a href="global.html#patchOrderStatus">patchOrderStatus</a></li><li><a href="global.html#pool">pool</a></li><li><a href="global.html#postMenuItem">postMenuItem</a></li><li><a href="global.html#postOrder">postOrder</a></li><li><a href="global.html#postUser">postUser</a></li><li><a href="global.html#promisePool">promisePool</a></li><li><a href="global.html#putMenuItem">putMenuItem</a></li><li><a href="global.html#putUser">putUser</a></li><li><a href="global.html#queryOsrmDriving">queryOsrmDriving</a></li><li><a href="global.html#register">register</a></li><li><a href="global.html#removeMenuItem">removeMenuItem</a></li><li><a href="global.html#router">router</a></li><li><a href="global.html#storage">storage</a></li><li><a href="global.html#updateMenuItem">updateMenuItem</a></li><li><a href="global.html#updateOrderStatus">updateOrderStatus</a></li><li><a href="global.html#updateUser">updateUser</a></li><li><a href="global.html#upload">upload</a></li><li><a href="global.html#uploadImageToBlob">uploadImageToBlob</a></li><li><a href="global.html#uploadMenuImage">uploadMenuImage</a></li><li><a href="global.html#validationErrors">validationErrors</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 09 2026 22:20:21 GMT+0200 (Itä-Euroopan normaaliaika)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

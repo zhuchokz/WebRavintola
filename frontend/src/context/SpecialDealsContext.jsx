@@ -1,43 +1,98 @@
-import { createContext, useState, useContext, useEffect } from 'react';
+import dealsData from '../data/deals.json';
+import { useLanguage } from './useLanguage.js';
+import { SpecialDealsContext } from './useSpecialDeals.js';
 
-const SpecialDealsContext = createContext();
-
-const defaultDeals = {
-    monday: { title: 'Monday Nigiri Madness', description: '-20% on all Salmon & Ebi Nigiri sets', discountPercent: 20 },
-    tuesday: { title: 'Two-for-Tuesday Rolls', description: 'Buy 2 Philadelphia Rolls, get Green Tea free', discountPercent: 15 },
-    wednesday: { title: 'Midweek Tokyo Set', description: 'Tokyo Set (16 pcs) for only 17.90 €', discountPercent: 18 },
-    thursday: { title: 'Thursday Tuna Special', description: '-25% on all Spicy Tuna & Maguro dishes', discountPercent: 25 },
-    friday: { title: 'Friday Party Box', description: 'SushiMania Family (32 pcs) with 15% off', discountPercent: 15 },
-    saturday: { title: 'Weekend Family Feast', description: 'Free delivery + 10% off orders over 35 €', discountPercent: 10 },
-    sunday: { title: 'Sunday Zen Combo', description: 'Any 8-pc roll + Ramune soda for 13.50 €', discountPercent: 15 },
-};
-
+/**
+ * Resolves today's deal from `deals.json` (holiday → Wednesday → default)
+ * and exposes cart discount calculation for the UI.
+ * Must sit under {@link LanguageProvider}.
+ * @param {object} props
+ * @param {*} props.children
+ * @returns {*} React element
+ */
 export const SpecialDealsProvider = ({ children }) => {
-    const [deals, setDeals] = useState(() => {
-        const saved = localStorage.getItem('sushimania_daily_deals');
-        return saved ? JSON.parse(saved) : defaultDeals;
-    });
+  const { lang } = useLanguage();
+  const isFi = lang === 'FI';
 
-    useEffect(() => {
-        localStorage.setItem('sushimania_daily_deals', JSON.stringify(deals));
-    }, [deals]);
+  const now = new Date();
+  const daysOrder = [
+    'sunday',
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+    'saturday',
+  ];
+  const todayKey = daysOrder[now.getDay()];
+  const isWednesday = now.getDay() === 3;
 
-    const updateDeal = (dayKey, updatedDeal) => {
-        setDeals((prev) => ({
-            ...prev,
-            [dayKey]: updatedDeal
-        }));
-    };
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  const holidayKey = `${month}-${day}`;
 
-    const daysOrder = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-    const todayKey = daysOrder[new Date().getDay()];
-    const todayDeal = deals[todayKey];
+  const holidayDeal = dealsData.holidays[holidayKey];
 
-    return (
-        <SpecialDealsContext.Provider value={{ deals, updateDeal, todayKey, todayDeal }}>
-            {children}
-        </SpecialDealsContext.Provider>
+  const rawDeal = holidayDeal
+    ? holidayDeal
+    : isWednesday
+    ? dealsData.wednesday
+    : dealsData.default;
+
+  const todayDeal = {
+    ...rawDeal,
+    isActive: rawDeal.discountPercent > 0,
+    isHoliday: Boolean(holidayDeal),
+    title: isFi ? rawDeal.title_fi : rawDeal.title_en,
+    description: isFi ? rawDeal.description_fi : rawDeal.description_en,
+  };
+
+  /**
+   * Pick the best cart discount: today's deal percent, or 10% when subtotal >= 30 €.
+   * @param {Array<{price: number|string, quantity: number}>} cartItems
+   * @returns {{amount: number, percent: number, label: string}}
+   */
+  const getCartDiscount = (cartItems) => {
+    const subtotal = cartItems.reduce(
+      (sum, item) => sum + Number(item.price) * item.quantity,
+      0
     );
-};
 
-export const useSpecialDeals = () => useContext(SpecialDealsContext);
+    if (subtotal <= 0) {
+      return { amount: 0, percent: 0, label: '' };
+    }
+
+    const basePercent = subtotal >= 30 ? 10 : 0;
+    const dealPercent = todayDeal.discountPercent || 0;
+
+    if (dealPercent > 0 && dealPercent >= basePercent) {
+      return {
+        amount: Number(((subtotal * dealPercent) / 100).toFixed(2)),
+        percent: dealPercent,
+        label: `${todayDeal.title} • -${dealPercent}%`,
+      };
+    }
+
+    if (basePercent > 0) {
+      return {
+        amount: Number(((subtotal * basePercent) / 100).toFixed(2)),
+        percent: basePercent,
+        label: isFi ? 'Yli 30 € tilaus • -10%' : 'Orders over 30 € • -10%',
+      };
+    }
+
+    return { amount: 0, percent: 0, label: '' };
+  };
+
+  return (
+    <SpecialDealsContext.Provider
+      value={{
+        todayKey,
+        todayDeal,
+        getCartDiscount,
+      }}
+    >
+      {children}
+    </SpecialDealsContext.Provider>
+  );
+};

@@ -11,13 +11,13 @@ const MenuSectionSwitch = () => {
                 to="/menu"
                 className={({ isActive }) => `section-switch-btn ${isActive ? 'active' : ''}`}
             >
-                🍣 {t.sushi || 'Sushi'}
+                🍣 {t.catSushi}
             </NavLink>
             <NavLink
                 to="/drinks"
                 className={({ isActive }) => `section-switch-btn ${isActive ? 'active' : ''}`}
             >
-                🍵 {t.drinks || 'Drinks'}
+                🍵 {t.catDrinks}
             </NavLink>
         </div>
     );

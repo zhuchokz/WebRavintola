@@ -3,10 +3,9 @@ import { useLanguage } from '../../context/useLanguage.js';
 import { apiUrl } from '../../utils/api.js';
 
 const OrderHistory = ({ token }) => {
-    const { t } = useLanguage();
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
-
+    const { lang, t } = useLanguage();
     useEffect(() => {
         if (!token) return;
 
@@ -48,8 +47,20 @@ const OrderHistory = ({ token }) => {
                             <div className="order-history-top">
                                 <div className="order-meta">
                                     <span className="order-number">#{order.id}</span>
-                                    <span className="order-date">{order.created_at}</span>
+                                    <span className="order-date">
+                                        {new Date(order.created_at).toLocaleString(
+                                            lang === 'FI' ? 'fi-FI' : 'en-GB',
+                                            {
+                                                day: '2-digit',
+                                                month: '2-digit',
+                                                year: 'numeric',
+                                                hour: '2-digit',
+                                                minute: '2-digit',
+                                            }
+                                        )}
+                                    </span>
                                 </div>
+
                                 <span className={`order-status status-${order.status}`}>
                                     {getStatusLabel(order.status)}
                                 </span>
@@ -60,7 +71,7 @@ const OrderHistory = ({ token }) => {
                                     {order.items.map((item, idx) => (
                                         <li key={idx}>
                                             <span>
-                                                {item.name} × {item.quantity}
+                                                {item.name_snapshot || item.name} × {item.quantity}
                                             </span>
                                             <span>
                                                 {(item.price * item.quantity).toFixed(2)} €

@@ -8,16 +8,26 @@ import {
   updateUser,
 } from '../models/user-model.js';
 
-// Roles
+/** @type {Set<string>} */
 const allowedRoles = new Set(['customer', 'moderator', 'admin']);
 
-// Return a user ID whether its received as a string and converted to integer
+/**
+ * Parse a positive integer user id from a route param.
+ * @param {unknown} value
+ * @returns {number|null}
+ */
 const parseUserId = (value) => {
   const id = Number(value);
   return Number.isInteger(id) && id > 0 ? id : null;
 };
 
-// GET all users
+/**
+ * List all users (admin).
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @returns {Promise<void>}
+ * @throws {Error} Database errors are rethrown for the error middleware
+ */
 const getAllUsers = async (req, res) => {
   try {
     const users = await listUsers();
@@ -27,7 +37,13 @@ const getAllUsers = async (req, res) => {
   }
 };
 
-// GET user by id
+/**
+ * Get a user by id (self or admin).
+ * @param {express.Request} req Params: `id`
+ * @param {express.Response} res
+ * @returns {Promise<void>}
+ * @throws {Error} 400 invalid id, 404 not found
+ */
 const getUserById = async (req, res) => {
   try {
     const id = parseUserId(req.params.id);
@@ -49,7 +65,13 @@ const getUserById = async (req, res) => {
   }
 };
 
-// POST a new user (a customer user)
+/**
+ * Create a user with an optional role (admin). Defaults to `customer`.
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @returns {Promise<void>}
+ * @throws {Error} 400 validation, 409 email taken
+ */
 const postUser = async (req, res) => {
   try {
     const {name, email, password, phone, role = 'customer'} = req.body || {};
@@ -106,7 +128,13 @@ const postUser = async (req, res) => {
   }
 };
 
-// PUT changes into user
+/**
+ * Update user fields. Role changes are expected to be gated by middleware.
+ * @param {express.Request} req Params: `id`
+ * @param {express.Response} res
+ * @returns {Promise<void>}
+ * @throws {Error} 400/404/409 depending on input
+ */
 const putUser = async (req, res) => {
   try {
     const id = parseUserId(req.params.id);
@@ -195,7 +223,13 @@ const putUser = async (req, res) => {
   }
 };
 
-// DELETE a user
+/**
+ * Delete a user by id (admin).
+ * @param {express.Request} req Params: `id`
+ * @param {express.Response} res
+ * @returns {Promise<void>}
+ * @throws {Error} 400 invalid id, 404 not found
+ */
 const deleteUser = async (req, res) => {
   try {
     const id = parseUserId(req.params.id);
