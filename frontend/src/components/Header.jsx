@@ -1,19 +1,19 @@
-import { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { useLanguage } from '../context/useLanguage.js';
+import {useState} from 'react';
+import {Link, useNavigate, useLocation} from 'react-router-dom';
+import {useLanguage} from '../context/useLanguage.js';
 import useAuth from '../context/useAuth.js';
 import useCart from '../context/useCart.js';
-import { useSpecialDeals } from '../context/useSpecialDeals.js';
+import {useSpecialDeals} from '../context/useSpecialDeals.js';
 import './Header.css';
 
 const Header = () => {
-  const { lang, setLang, t } = useLanguage();
+  const {lang, setLang, t} = useLanguage();
   const isFi = lang === 'FI';
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, logout } = useAuth();
-  const { cartItems = [], totalCount } = useCart();
-  const { getCartDiscount } = useSpecialDeals();
+  const {user, logout} = useAuth();
+  const {cartItems = [], totalCount} = useCart();
+  const {getCartDiscount} = useSpecialDeals();
 
   const [isCartOpen, setIsCartOpen] = useState(false);
 
@@ -29,7 +29,7 @@ const Header = () => {
     (sum, item) => sum + Number(item.price) * item.quantity,
     0
   );
-  const { amount: discount, label: discountLabel } = getCartDiscount(cartItems);
+  const {amount: discount, label: discountLabel} = getCartDiscount(cartItems);
   const deliveryFee = user ? 0 : 3.5;
   const totalSum = Math.max(0, subtotal - discount + deliveryFee);
 
@@ -37,6 +37,11 @@ const Header = () => {
 
   return (
     <header className="main-header">
+      <div className="brand">
+        <span className="seal">
+          <Link to="/">寿</Link>
+        </span>
+      </div>
       <div className="header-logo">
         <Link to="/">SushiMania</Link>
       </div>
@@ -95,9 +100,7 @@ const Header = () => {
                 {cartItems.length > 0 ? (
                   <>
                     <div className="cart-dropdown-header">
-                      <span>
-                        {isFi ? 'Ostoskorin sisältö' : 'Your Cart'}
-                      </span>
+                      <span>{isFi ? 'Ostoskorin sisältö' : 'Your Cart'}</span>
                       <span className="cart-dropdown-count">
                         {totalCount} {isFi ? 'kpl' : 'pcs'}
                       </span>
@@ -106,38 +109,25 @@ const Header = () => {
                     <div className="cart-dropdown-items">
                       {cartItems.map((item) => {
                         const name =
-                          isFi && item.name_fi
-                            ? item.name_fi
-                            : item.name;
+                          isFi && item.name_fi ? item.name_fi : item.name;
                         return (
-                          <div
-                            key={item.id}
-                            className="cart-dropdown-item"
-                          >
+                          <div key={item.id} className="cart-dropdown-item">
                             <div className="dropdown-item-thumb">
                               {item.image_url ? (
-                                <img
-                                  src={item.image_url}
-                                  alt={name}
-                                />
+                                <img src={item.image_url} alt={name} />
                               ) : (
                                 <span>🍣</span>
                               )}
                             </div>
                             <div className="dropdown-item-info">
-                              <span className="dropdown-item-name">
-                                {name}
-                              </span>
+                              <span className="dropdown-item-name">{name}</span>
                               <span className="dropdown-item-meta">
                                 {item.quantity} ×{' '}
                                 {Number(item.price).toFixed(2)} €
                               </span>
                             </div>
                             <span className="dropdown-item-total">
-                              {(
-                                Number(item.price) *
-                                item.quantity
-                              ).toFixed(2)}{' '}
+                              {(Number(item.price) * item.quantity).toFixed(2)}{' '}
                               €
                             </span>
                           </div>
@@ -165,7 +155,7 @@ const Header = () => {
                         <span>{t.delivery || 'Delivery'}</span>
                         <span>
                           {deliveryFee === 0
-                            ? (t.free || 'Free')
+                            ? t.free || 'Free'
                             : `${deliveryFee.toFixed(2)} €`}
                         </span>
                       </div>
@@ -182,19 +172,14 @@ const Header = () => {
                         className="cart-dropdown-checkout-btn"
                         onClick={() => setIsCartOpen(false)}
                       >
-                        {isFi
-                          ? 'Siirry kassalle →'
-                          : 'Go to Cart & Pay →'}
-
+                        {isFi ? 'Siirry kassalle →' : 'Go to Cart & Pay →'}
                       </Link>
                     </div>
                   </>
                 ) : (
                   <p className="cart-dropdown-empty">
                     {t.emptyCart ||
-                      (isFi
-                        ? 'Ostoskorisi on tyhjä'
-                        : 'Your cart is empty')}
+                      (isFi ? 'Ostoskorisi on tyhjä' : 'Your cart is empty')}
                   </p>
                 )}
               </div>
@@ -202,7 +187,7 @@ const Header = () => {
           )}
         </div>
 
-            <div className="auth-section">
+        <div className="auth-section">
           {user ? (
             <div className="logged-in">
               <Link to="/profile" className="profile-link">
