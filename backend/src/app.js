@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import 'dotenv/config';
 import apiRouter from './api/index.js';
 import {
+  multerErrorHandler,
   notFoundHandler,
   errorHandler,
 } from './middlewares/error-handlers.js';
@@ -18,6 +19,9 @@ app.use(express.urlencoded({extended: true}));
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 app.use('/img', express.static(path.join(__dirname, '../../database/img')));
 
+// Serve generated API documentation at the root when available.
+app.use(express.static(path.join(__dirname, '../apidoc')));
+
 app.get('/', (req, res) => {
   res.send('Hello, this is our first page of Backend SushiMania!');
 });
@@ -27,6 +31,7 @@ app.use('/api', apiRouter);
 
 // Centralized 404 and error handling
 app.use(notFoundHandler);
+app.use(multerErrorHandler);
 app.use(errorHandler);
 
 export default app;

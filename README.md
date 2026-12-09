@@ -78,8 +78,9 @@ webravintola/
 │   │   │   └── routes/        # Express API routes
 │   │   ├── middlewares/       # Authentication, authorization, uploads, errors
 │   │   ├── tests/             # Backend tests
+│   │   ├── app.js             # Express middleware, static files, API and errors
 │   │   └── utils/             # Database and storage helpers
-│   └── server.js              # Express application entry point
+│   └── server.js              # Starts the HTTP listener
 ├── database/
 │   ├── schema.sql             # Database schema
 │   ├── initialize.sql         # Seed menu data
