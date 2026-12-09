@@ -150,10 +150,11 @@
 }
 
 .menu-item-price {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #b07452;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #8c4a27;
     margin: 0;
+    letter-spacing: -0.01em;
 }
 
 .menu-card-actions {
