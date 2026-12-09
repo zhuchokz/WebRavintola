@@ -1,7 +1,6 @@
 import {useEffect, useState} from 'react';
 import {useLanguage} from '../../context/useLanguage.js';
 import MenuManager from './MenuManager.jsx';
-import SpecialDealsManager from './SpecialDealsManager.jsx';
 import {apiFetch} from '../../utils/api.js';
 
 import './DashboardPages.css';
@@ -106,14 +105,7 @@ const ModeratorPage = () => {
           >
             {t.tabMenuManage}
           </button>
-          <button
-            className={`dash-tab-btn ${activeSection === 'deals' ? 'active' : ''}`}
-            onClick={() => setActiveSection('deals')}
-          >
-            {t.tabSpecialDeals}
-          </button>
         </div>
-        {activeSection === 'deals' && <SpecialDealsManager />}
 
         {activeSection === 'orders' ? (
           <>
@@ -185,6 +177,7 @@ const ModeratorPage = () => {
 
                       <select
                         className={`status-select status-${order.status}`}
+                        aria-label={`${t.orderId} #${order.id} ${t.status}`}
                         value={order.status}
                         disabled={savingOrderId !== null}
                         onChange={(e) =>
@@ -205,9 +198,7 @@ const ModeratorPage = () => {
           </>
         ) : activeSection === 'menu' ? (
           <MenuManager />
-        ) : (
-          <SpecialDealsManager />
-        )}
+        ) : null}
       </div>
     </div>
   );

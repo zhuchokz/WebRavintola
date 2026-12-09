@@ -2,26 +2,17 @@ import { Link } from "react-router-dom";
 import { useLanguage } from "../context/useLanguage.js";
 import "./ComingSoonPage.css";
 
-const ComingSoonPage = ({ titleFi, titleEn }) => {
-  const { lang } = useLanguage();
-  const isFi = lang === "FI";
+const ComingSoonPage = ({ titleKey }) => {
+  const { t } = useLanguage();
 
   return (
     <div className="soon-container">
       <div className="soon-card">
-        <h1 className="soon-title">{isFi ? titleFi : titleEn}</h1>
-        <p className="soon-text">
-          {isFi
-            ? "Tämä sivu on työn alla."
-            : "This page is under construction."}
-        </p>
-        <p className="soon-note">
-          {isFi
-            ? "Sivu avataan myöhemmin — kiitos kärsivällisyydestä."
-            : "This page will be available soon — thanks for your patience."}
-        </p>
+        <h1 className="soon-title">{t[titleKey]}</h1>
+        <p className="soon-text">{t.comingSoonText}</p>
+        <p className="soon-note">{t.comingSoonNote}</p>
         <Link to="/" className="soon-back">
-          {isFi ? "← Takaisin etusivulle" : "← Back to home"}
+          ← {t.backToHome}
         </Link>
       </div>
     </div>

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/useLanguage.js';
 import useCart from '../context/useCart.js';
-import { useSpecialDeals } from '../context/SpecialDealsContext.jsx';
+import { useSpecialDeals } from '../context/useSpecialDeals.js';
 import { DietLegend, DietTags } from '../components/DietTags.jsx';
 import { apiUrl } from '../utils/api.js';
 import './SushiDetails.css';
@@ -21,13 +21,11 @@ const SushiDetails = () => {
     const [added, setAdded] = useState(false);
 
     useEffect(() => {
-        if (location.state?.item) {
-            setItem(location.state.item);
-            setLoading(false);
-            return;
-        }
+        if (location.state?.item) return;
 
-        fetch(apiUrl(`/api/menu/${id}`))
+        const controller = new AbortController();
+
+        fetch(apiUrl(`/api/menu/${id}`), { signal: controller.signal })
             .then((res) => {
                 if (!res.ok) throw new Error('Not found');
                 return res.json();
@@ -36,10 +34,15 @@ const SushiDetails = () => {
                 setItem(data);
                 setLoading(false);
             })
-            .catch(() => {
-                setLoading(false);
+            .catch((err) => {
+                if (err.name !== 'AbortError') {
+                    setLoading(false);
+                }
             });
+
+        return () => controller.abort();
     }, [id, location.state]);
+
 
     if (loading) {
         return <div className="details-container"><p className="details-status">{t.loading || 'Loading...'}</p></div>;
@@ -75,7 +78,6 @@ const SushiDetails = () => {
     return (
         <div className="details-container">
             <div className="details-wrapper">
-                {/* Верхняя панель: кнопка Назад слева и легенда L/G/Veg справа */}
                 <div className="menu-top-bar">
                     <button className="details-back-btn" onClick={() => navigate(-1)}>
                         ← {t.back || 'Back'}

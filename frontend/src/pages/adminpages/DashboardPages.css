@@ -221,6 +221,29 @@
     gap: 14px;
 }
 
+.admin-menu-layout .admin-list {
+    min-height: 70vh;
+}
+
+.admin-list-loading {
+    margin: 0;
+}
+
+.admin-skeleton-card {
+    min-height: 88px;
+    animation: admin-skeleton-pulse 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes admin-skeleton-pulse {
+    from {
+        opacity: 0.55;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
 .users-list {
     max-width: 800px;
 }

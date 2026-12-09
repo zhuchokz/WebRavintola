@@ -169,11 +169,12 @@ const MenuManager = () => {
       <form className="dash-card admin-form" onSubmit={handleSaveDish}>
         <h2>{formData.id ? t.editBtn : t.addNewDish}</h2>
 
-        {error && <p style={{ color: "#e63946", margin: 0 }}>{error}</p>}
+        {error && <p style={{ color: "#9e2a22", margin: 0 }}>{error}</p>}
 
         <div className="dash-field">
-          <label>{t.dishName} (EN)</label>
+          <label htmlFor="dish-name-en">{t.dishName} (EN)</label>
           <input
+            id="dish-name-en"
             type="text"
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -182,8 +183,9 @@ const MenuManager = () => {
         </div>
 
         <div className="dash-field">
-          <label>{t.dishName} (FI)</label>
+          <label htmlFor="dish-name-fi">{t.dishName} (FI)</label>
           <input
+            id="dish-name-fi"
             type="text"
             value={formData.name_fi}
             onChange={(e) =>
@@ -193,8 +195,9 @@ const MenuManager = () => {
         </div>
 
         <div className="dash-field">
-          <label>{t.category}</label>
+          <label htmlFor="dish-category">{t.category}</label>
           <select
+            id="dish-category"
             value={formData.category}
             onChange={(e) =>
               setFormData({ ...formData, category: e.target.value })
@@ -209,8 +212,9 @@ const MenuManager = () => {
         </div>
 
         <div className="dash-field">
-          <label>{t.price}</label>
+          <label htmlFor="dish-price">{t.price}</label>
           <input
+            id="dish-price"
             type="number"
             step="0.1"
             min="0"
@@ -223,8 +227,9 @@ const MenuManager = () => {
         </div>
 
         <div className="dash-field">
-          <label>{t.description} (EN)</label>
+          <label htmlFor="dish-description-en">{t.description} (EN)</label>
           <textarea
+            id="dish-description-en"
             rows="2"
             value={formData.description}
             onChange={(e) =>
@@ -234,8 +239,9 @@ const MenuManager = () => {
         </div>
 
         <div className="dash-field">
-          <label>{t.description} (FI)</label>
+          <label htmlFor="dish-description-fi">{t.description} (FI)</label>
           <textarea
+            id="dish-description-fi"
             rows="2"
             value={formData.description_fi}
             onChange={(e) =>
@@ -245,8 +251,9 @@ const MenuManager = () => {
         </div>
 
         <div className="dash-field">
-          <label>{t.photo || "Photo"} (upload)</label>
+          <label htmlFor="dish-image-file">{t.photo || "Photo"} (upload)</label>
           <input
+            id="dish-image-file"
             type="file"
             accept="image/*"
             onChange={(e) => setImageFile(e.target.files?.[0] || null)}
@@ -254,8 +261,9 @@ const MenuManager = () => {
         </div>
 
         <div className="dash-field">
-          <label>{t.imageUrl || "Image URL (optional)"}</label>
+          <label htmlFor="dish-image-url">{t.imageUrl || "Image URL (optional)"}</label>
           <input
+            id="dish-image-url"
             type="text"
             placeholder="/img/..."
             value={formData.image_url}
@@ -334,8 +342,19 @@ const MenuManager = () => {
         </div>
       </form>
 
-      <div className="admin-list">
-        {loading && <p>Loading menu...</p>}
+      <div className="admin-list" aria-busy={loading}>
+        {loading && (
+          <>
+            <p className="admin-list-loading" role="status">Loading menu...</p>
+            {Array.from({ length: 5 }, (_, index) => (
+              <div
+                key={index}
+                className="dash-card admin-item-row admin-skeleton-card"
+                aria-hidden="true"
+              />
+            ))}
+          </>
+        )}
         {!loading &&
           dishes.map((dish) => {
             const displayName =

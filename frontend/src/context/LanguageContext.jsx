@@ -19,6 +19,18 @@ const translations = {
     specialsText: "Here Specials deals",
     privacy: "Privacy Policy",
     contact: "Contact",
+    contactLead: "Questions, orders and feedback — get in touch.",
+    contactPhone: "Phone",
+    contactReplyNote: "We usually reply the same day.",
+    comingSoonText: "This page is under construction.",
+    comingSoonNote: "This page will be available soon — thanks for your patience.",
+    backToHome: "Back to home",
+    instagramTitle: "Instagram",
+    facebookTitle: "Facebook",
+    guestDeliveryOffer:
+      "Log in or create an account to get free delivery (save 3.50 €)!",
+    exploreMenu: "Explore Menu",
+    baseDealBadge: "Orders over 30 € • -10%",
     photo: "Photo",
     cartTitle: "Cart",
     howMany: "How many",
@@ -155,6 +167,8 @@ const translations = {
     pillar2Desc: "Original recipes crafted for unforgettable taste.",
     pillar3Title: "Matcha & Tea Bar",
     pillar3Desc: "Ceremonial matcha, green tea & craft kombucha.",
+    baseDiscountNote: 'Also: -10% on orders over 30 € every day (cannot be combined with other offers).',
+
   },
   FI: {
     menu: "Ruokalista",
@@ -173,6 +187,18 @@ const translations = {
     specialsText: "Päivän erikoiset tarjoukset",
     privacy: "Tietosuojakäytäntö",
     contact: "Yhteystiedot",
+    contactLead: "Kysymykset, tilaukset ja palaute — ota yhteyttä.",
+    contactPhone: "Puhelin",
+    contactReplyNote: "Vastaamme yleensä saman päivän aikana.",
+    comingSoonText: "Tämä sivu on työn alla.",
+    comingSoonNote: "Sivu avataan myöhemmin — kiitos kärsivällisyydestä.",
+    backToHome: "Takaisin etusivulle",
+    instagramTitle: "Instagram",
+    facebookTitle: "Facebook",
+    guestDeliveryOffer:
+      "Kirjaudu sisään tai luo tili saadaksesi ilmaisen toimituksen (säästä 3,50 €)!",
+    exploreMenu: "Siirry ruokalistaan",
+    baseDealBadge: "Yli 30 € • -10%",
     photo: "Kuva",
     cartTitle: "Ostoskori",
     howMany: "Määrä",
@@ -309,6 +335,7 @@ const translations = {
     pillar2Desc: "Ainutlaatuiset reseptit ja unohtumaton maku.",
     pillar3Title: "Matcha & Teebaari",
     pillar3Desc: "Japanilainen matcha, vihreä tee ja kombucha.",
+    baseDiscountNote: 'Lisäksi: -10% yli 30 € tilauksista joka päivä (ei voi yhdistää muihin tarjouksiin).'
   },
 };
 

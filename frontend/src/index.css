@@ -7,7 +7,7 @@
 --bg-element-hover: #141812;
 --text-primary: #1f241d;
 --text-secondary: #242b21;
---text-accent: #b07452;
+--text-accent: #8c4a27;
 --text-muted: #686259;
 --text-on-accent: #fcfaf6;
 --border-color: rgba(31, 36, 29, 0.16);
@@ -32,6 +32,11 @@ color: var(--text-primary);
 min-height: 100vh;
 font-family: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 -webkit-font-smoothing: antialiased;
+}
+input::placeholder,
+textarea::placeholder {
+color: var(--text-muted);
+opacity: 1;
 }
 #root {
 display: flex;

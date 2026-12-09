@@ -1,9 +1,12 @@
-import {useState, useEffect} from 'react';
+import {useState} from 'react';
 import {apiFetch} from '../utils/api.js';
 
 const ALLOWED_CITIES = ['Helsinki', 'Vantaa', 'Espoo', 'Kauniainen'];
+import { useSpecialDeals } from '../context/useSpecialDeals.js';
 
 const CartCheckoutForm = ({cartItems, user, t, clearCart, onOrderSuccess}) => {
+  const { getCartDiscount } = useSpecialDeals();
+
   const [customerInfo, setCustomerInfo] = useState({
     name: user?.name || '',
     phone: user?.phone || '',
@@ -14,30 +17,22 @@ const CartCheckoutForm = ({cartItems, user, t, clearCart, onOrderSuccess}) => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    if (!user) return;
-    setCustomerInfo((prev) => ({
-      ...prev,
-      name: prev.name || user.name || '',
-      phone: prev.phone || user.phone || '',
-      address: prev.address || user.address || '',
-      city:
-        prev.city ||
-        (ALLOWED_CITIES.includes(user.city) ? user.city : 'Vantaa'),
-    }));
-  }, [user]);
+
 
   const handleInputChange = (e) => {
     const {name, value} = e.target;
     setCustomerInfo((prev) => ({...prev, [name]: value}));
   };
 
+  const deliveryFee = user ? 0 : 3.5;
+
   const subtotal = cartItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
   );
-  const discount = subtotal >= 30 ? subtotal * 0.1 : 0;
-  const totalSum = subtotal - discount;
+
+  const { amount: discount, label: discountLabel } = getCartDiscount(cartItems);
+  const totalSum = Math.max(0, subtotal - discount + deliveryFee);
   const vatAmount = totalSum - totalSum / 1.14;
 
   const handlePay = async (e) => {
@@ -107,13 +102,18 @@ const CartCheckoutForm = ({cartItems, user, t, clearCart, onOrderSuccess}) => {
         </div>
 
         <div className="summary-row discount-row">
-          <span>{t.discount}</span>
+          <span>
+            {t.discount}
+            {discountLabel ? ` (${discountLabel})` : ""}
+          </span>
           <span>-{discount.toFixed(2)} €</span>
         </div>
 
         <div className="summary-row">
           <span>{t.delivery}</span>
-          <span>{t.free}</span>
+          <span>
+            {deliveryFee === 0 ? t.free : `${deliveryFee.toFixed(2)} €`}
+          </span>
         </div>
 
         <div className="summary-row tax-row">
@@ -132,7 +132,7 @@ const CartCheckoutForm = ({cartItems, user, t, clearCart, onOrderSuccess}) => {
       <div className="cart-details-box">
         <h2>{t.deliveryDetails}</h2>
 
-        {error && <p style={{color: '#e63946', margin: '0 0 8px'}}>{error}</p>}
+        {error && <p style={{color: '#9e2a22', margin: '0 0 8px'}}>{error}</p>}
 
         <div className="delivery-field">
           <label htmlFor="name">{t.fullName} *</label>
@@ -159,6 +159,7 @@ const CartCheckoutForm = ({cartItems, user, t, clearCart, onOrderSuccess}) => {
             required
           />
         </div>
+
 
         <div className="delivery-field">
           <label htmlFor="address">{t.deliveryAddress} *</label>
