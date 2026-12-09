@@ -33,6 +33,11 @@ min-height: 100vh;
 font-family: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 -webkit-font-smoothing: antialiased;
 }
+input::placeholder,
+textarea::placeholder {
+color: var(--text-muted);
+opacity: 1;
+}
 #root {
 display: flex;
 flex-direction: column;

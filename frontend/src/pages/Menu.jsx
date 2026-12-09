@@ -1,15 +1,15 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { useLanguage } from '../context/useLanguage.js';
+import {useState, useEffect} from 'react';
+import {Link} from 'react-router-dom';
+import {useLanguage} from '../context/useLanguage.js';
 import useCart from '../context/useCart.js';
 import MenuSectionSwitch from '../components/MenuSectionSwitch.jsx';
-import { DietLegend, DietTags } from '../components/DietTags.jsx';
-import { apiUrl } from '../utils/api.js';
+import {DietLegend, DietTags} from '../components/DietTags.jsx';
+import {apiUrl} from '../utils/api.js';
 import './Menu.css';
 
 const Menu = () => {
-  const { lang, t } = useLanguage();
-  const { addToCart } = useCart();
+  const {lang, t} = useLanguage();
+  const {addToCart} = useCart();
 
   const [dishes, setDishes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -50,11 +50,11 @@ const Menu = () => {
   }, []);
 
   const categories = [
-    { id: 'all', label: t.catAll || 'All' },
-    { id: 'nigiri', label: t.catNigiri || 'Nigiri' },
-    { id: 'maki', label: t.catMaki || 'Maki' },
-    { id: 'rolls', label: t.catRolls || 'Rolls' },
-    { id: 'sets', label: t.catSets || 'Sets' },
+    {id: 'all', label: t.catAll || 'All'},
+    {id: 'nigiri', label: t.catNigiri || 'Nigiri'},
+    {id: 'maki', label: t.catMaki || 'Maki'},
+    {id: 'rolls', label: t.catRolls || 'Rolls'},
+    {id: 'sets', label: t.catSets || 'Sets'},
   ];
 
   const filteredSushi =
@@ -79,7 +79,7 @@ const Menu = () => {
     const qty = getQty(item.id);
     addToCart(item, qty, Number(item.price));
 
-    setQuantities((prev) => ({ ...prev, [item.id]: 1 }));
+    setQuantities((prev) => ({...prev, [item.id]: 1}));
 
     setAddedId(item.id);
     setTimeout(() => {
@@ -112,7 +112,7 @@ const Menu = () => {
 
         {!loading && !error && (
           <div className="menu-grid">
-            {filteredSushi.map((item) => {
+            {filteredSushi.map((item, index) => {
               const title =
                 lang === 'FI' && item.name_fi ? item.name_fi : item.name;
               const isAdded = addedId === item.id;
@@ -122,12 +122,17 @@ const Menu = () => {
                 <Link
                   key={item.id}
                   to={`/menu/${item.id}`}
-                  state={{ item }}
+                  state={{item}}
                   className="menu-card"
                 >
                   <div className="menu-image-placeholder">
                     {item.image_url ? (
-                      <img src={item.image_url} alt={title} loading="lazy" />
+                      <img
+                        src={item.image_url}
+                        alt={title}
+                        loading={index === 0 ? 'eager' : 'lazy'}
+                        fetchPriority={index === 0 ? 'high' : 'auto'}
+                      />
                     ) : (
                       <span>{t.photo || 'Photo'}</span>
                     )}
@@ -180,7 +185,7 @@ const Menu = () => {
                           <span className="quick-add-check">✓</span>
                         ) : (
                           <img
-                            src="/cart.png"
+                            src="/cart.webp"
                             alt=""
                             className="quick-add-icon"
                           />

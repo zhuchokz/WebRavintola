@@ -40,7 +40,7 @@
     padding: 5px 14px;
     border-radius: 999px;
     background-color: rgba(176, 116, 82, 0.16);
-    color: #8f5636;
+    color: #8c4a27;
     border: 1px solid rgba(176, 116, 82, 0.25);
     font-size: 0.78rem;
     font-weight: 700;
@@ -194,7 +194,7 @@
 
 .order-date {
     font-size: 0.82rem;
-    color: #7c756c;
+    color: #686259;
     background-color: #fcfaf6;
     padding: 4px 10px;
     border-radius: 999px;
@@ -259,7 +259,7 @@
 .order-total strong,
 .order-total span:last-child {
     font-size: 1.15rem;
-    color: #b07452;
+    color: #8f5636;
 }
 
 @media (max-width: 960px) {
@@ -320,7 +320,7 @@
 
 .order-date {
     font-size: 0.82rem;
-    color: #7c756c;
+    color: #686259;
     background-color: #fcfaf6;
     padding: 4px 10px;
     border-radius: 999px;
@@ -383,12 +383,12 @@
 
 .order-history-footer strong {
     font-size: 1.15rem;
-    color: #b07452;
+    color: #8f5636;
 }
 
 .orders-empty {
     margin: 0;
-    color: #7c756c;
+    color: #686259;
     font-size: 0.95rem;
 }
 
