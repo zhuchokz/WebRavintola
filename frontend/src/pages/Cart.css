@@ -285,6 +285,42 @@
     box-shadow: 0 0 0 3px rgba(36, 43, 33, 0.1);
 }
 
+.delivery-field select,
+#city {
+    background-color: #f3ede2;
+    color: #1f241d;
+    border: 1px solid rgba(31, 36, 29, 0.14);
+    border-radius: 12px;
+    padding: 12px 36px 12px 14px;
+    font-family: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='w3.org' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231f241d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 13px;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.delivery-field select:hover,
+#city:hover {
+    border-color: rgba(31, 36, 29, 0.28);
+    background-color: #efe8dc;
+}
+
+.delivery-field select:focus,
+#city:focus {
+    background-color: #ffffff;
+    border-color: #242b21;
+    box-shadow: 0 0 0 3px rgba(36, 43, 33, 0.1);
+}
+
 .cart-pay-btn {
     width: 100%;
     background-color: #242b21;
