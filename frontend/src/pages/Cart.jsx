@@ -119,8 +119,12 @@ const Cart = () => {
                         </div>
                     </>
                 ) : (
-                    <p className="cart-empty">{t.emptyCart}</p>
-                )}
+                    <div className="cart-empty">
+                        <p>{t.emptyCart}</p>
+                        <Link to="/menu" className="cart-empty-btn">
+                            {t.startOrder || (isFi ? "Siirry ruokalistaan" : "Explore Menu")} →
+                        </Link>
+                    </div>)}
             </div>
         </div>
     );
