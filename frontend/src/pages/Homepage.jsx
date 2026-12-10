@@ -1,10 +1,24 @@
 import { Link } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import L from 'leaflet';
+import markerIconUrl from 'leaflet/dist/images/marker-icon.png';
+import markerIconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png';
+import markerShadowUrl from 'leaflet/dist/images/marker-shadow.png';
 import 'leaflet/dist/leaflet.css';
 import { useLanguage } from '../context/useLanguage.js';
 import './HomePage.css';
 import sushibg from '../assets/sushibg.jpg';
 import { useSpecialDeals } from '../context/useSpecialDeals.js';
+
+const restaurantIcon = L.icon({
+    iconUrl: markerIconUrl,
+    iconRetinaUrl: markerIconRetinaUrl,
+    shadowUrl: markerShadowUrl,
+    iconSize: [25, 41],
+    iconAnchor: [12, 41],
+    popupAnchor: [1, -34],
+    shadowSize: [41, 41],
+});
 
 const HomePage = () => {
     const { t } = useLanguage();
@@ -133,7 +147,7 @@ const HomePage = () => {
                                 attribution='&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors'
                                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                             />
-                            <Marker position={position}>
+                            <Marker position={position} icon={restaurantIcon}>
                                 <Popup>
                                     Metropolia SushiMania Myyrmäki <br /> Leiritie 1, 01600 Vantaa
                                 </Popup>
